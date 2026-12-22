@@ -45,7 +45,7 @@ function card(id, sib) {
   const p = P[id], b = document.createElement("button");
   b.className = "p" + (sib ? " sib" : ""); b.dataset.id = id; b.style.setProperty("--c", colour(p));
   b.innerHTML = sib ? `<b>${esc(p.tree || p.first)}</b><span>${short(p.by)}${/^\d{4}$/.test(p.dy) ? "–" + p.dy : ""}</span>`
-    : `<b>${esc(p.first)}</b><span>${esc([p.last, years(p)].filter(Boolean).join(", "))}</span>`;
+    : `<b>${esc(p.tree || p.first)}</b><span>${esc([p.last, years(p)].filter(Boolean).join(", "))}</span>`;
   b.setAttribute("aria-label", `${full(p)}, ${years(p) || "dates not known"}`);
   return b;
 }

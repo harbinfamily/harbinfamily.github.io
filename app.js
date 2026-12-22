@@ -1,30 +1,43 @@
 const $ = s => document.querySelector(s), P = PEOPLE;
-const PLACES = { md: "Maryland", sc: "South Carolina", ga: "Georgia", in: "Indiana", none: "Not recorded" };
-// Relationship to Marion, for the direct line
-const REL = { marion: "The tree starts with Marion", curtis: "Marion’s father", annie: "Marion’s mother",
-  charles: "Marion’s grandfather", jamesf: "Marion’s grandfather", mollie: "Marion’s grandmother",
-  john4: "Marion’s great-grandfather", maryann: "Marion’s great-grandmother", jamesh: "Marion’s great-grandfather", sarah: "Marion’s great-grandmother",
-  richard: "Marion’s 2nd great-grandfather", joel: "Marion’s 2nd great-grandfather", john6: "Marion’s 3rd great-grandfather",
-  nathaniel: "Marion’s 4th great-grandfather", john8: "Marion’s 5th great-grandfather", william: "Marion’s 6th great-grandfather" };
-/* Layout: columns run oldest (0) to youngest (8). [id, column, y] */
+const PLACES = { md: "Maryland", sc: "South Carolina", ga: "Georgia", pa: "Pennsylvania", it: "Italy", ie: "Ireland", in: "Indiana", none: "Not shown" };
+/* Relationship to Jeremy, worked out from the parents */
+const ROOT = "jeremy", GENDEPTH = { [ROOT]: 0 }, REL = { [ROOT]: "The tree starts with Jeremy", lily: "Jeremy’s wife", jbuckley: "Lily’s father", helene: "Lily’s mother" };
+(function up(id, d) {
+  [["father", "father"], ["mother", "mother"]].forEach(([key, word]) => {
+    const a = P[id][key]; if (!a) return;
+    GENDEPTH[a] = d; REL[a] = "Jeremy’s " + (d === 1 ? "" : d === 2 ? "grand" : d === 3 ? "great-grand" : `${d - 2}${d === 4 ? "nd" : d === 5 ? "rd" : "th"} great-grand`) + word;
+    up(a, d + 1);
+  });
+})(ROOT, 1);
+/* Layout: columns run oldest (0) to youngest (10); Lily’s parents sit to her right (11). [id, column, y] */
 const W = 158, GAP = 24, H = 46, S = 25, X0 = 4;
-const SPOTS = [["william",0,20],["mary9",0,72],["john8",1,20],["nathaniel",2,20],["john6",3,20],["richard",4,20],
-  ["john4",5,20],["maryann",5,206],["nancy",5,258],["joel",4,206],["charles",6,20],["curtis",7,20],["marion",8,168],
-  ["annie",7,316],["jamesf",6,316],["mollie",6,522],["jamesh",5,336],["sarah",5,388]];
+const SPOTS = [["william",0,20],["mary9",0,72],["john8",1,20],["nathaniel",2,20],["john6",3,20],["richard",4,20],["joel",4,206],
+  ["john4",5,20],["maryann",5,206],["nancy",5,258],["henderson",5,316],["riley",5,368],["jamesh",5,434],["sarah",5,486],["wilson",5,546],["gurganus",5,598],
+  ["armstead",5,712],["harrell",5,764],["elliott",5,822],["doris",5,874],["jmcgsr",5,934],["watson",5,986],["michel",5,1072],["concetta",5,1124],
+  ["rcoombs",5,1290],["hogan",5,1342],["barton",5,1400],["mcconnell",5,1452],
+  ["charles",6,20],["marylou",6,342],["jamesf",6,434],["mollie",6,646],["sonney",6,738],["eudora",6,848],["jmcg",6,960],["willie",6,1012],
+  ["urbanopic",6,1098],["angela",6,1150],["cheney",6,1212],["coker",6,1264],["wmcoombs",6,1316],["emily",6,1426],
+  ["curtis",7,20],["annie",7,434],["tobe",7,790],["ruth",7,986],["prencipe",7,1072],["marypic",7,1124],["boyd",7,1238],["effie",7,1370],
+  ["marion",8,380],["mildredm",8,790],["urbano",8,1098],["dorothy",8,1240],["barry",9,690],["donna",9,1098],
+  ["jeremy",10,866],["lily",10,918],["jbuckley",11,892],["helene",11,944]];
 const STACKS = [[5,68,["wben","wiley","jrich","thomasf","berry"]],
   [6,68,["cwilliam","amanda","ann","george","alexander","minerva","johnr"]],
-  [6,364,["laura","lillie","fanny","edward","melvin","ollie"]],
-  [7,364,["mildred","jamesb","margaretta","lilly","otis","myrtis","maryagnes"]]];
-const GENS = [["Marion", ["marion"]], ["Parents, aunts and uncles", ["curtis","annie",...STACKS[3][2]]],
-  ["Grandparents and their brothers and sisters", ["charles",...STACKS[1][2],"jamesf","mollie",...STACKS[2][2]]],
-  ["Great-grandparents and John Toliver’s brothers", ["john4","maryann","nancy",...STACKS[0][2],"jamesh","sarah"]],
-  ["Earlier generations", ["richard","joel","john6","nathaniel","john8","william","mary9"]]];
-const TW = X0 * 2 + 9 * W + 8 * GAP, TH = 588;
+  [6,482,["laura","lillie","fanny","edward","melvin","ollie"]],
+  [7,482,["mildred","jamesb","margaretta","lilly","otis","myrtis","maryagnes"]],
+  [8,428,["curtisjr","maurice","maryv","travis"]], [9,738,["gary"]]];
+/* List view: one section per generation */
+const depth = id => GENDEPTH[id] ?? (P[id].father in GENDEPTH ? GENDEPTH[P[id].father] - 1 : { lily: 0, jbuckley: 1, helene: 1, nancy: GENDEPTH.john4, mary9: GENDEPTH.william }[id]);
+const GENS = ["Jeremy and Lily", "Parents and uncle", "Grandparents and their brothers and sisters", "Great-grandparents and their brothers and sisters",
+  "2nd great-grandparents and their brothers and sisters", "3rd great-grandparents and their brothers and sisters", "Earlier generations"]
+  .map((t, i, all) => [t, [...SPOTS.map(s => s[0]), ...STACKS.flatMap(s => s[2])].filter(id => Math.min(depth(id), all.length - 1) === i)
+    .sort((a, b) => depth(a) - depth(b))]);
+const COLS = 12, TW = X0 * 2 + COLS * W + (COLS - 1) * GAP, TH = 1510;
 const world = $("#world"), view = $("#view"), svg = $("#lines"), tip = $("#tip"), box = $("#box");
 const pos = {}, nodes = {}, edges = {};
 const full = p => [p.first, p.last].filter(Boolean).join(" ");
 const short = y => y.replace("about ", "c. ");
-const years = p => p.by && /^\d{4}$/.test(p.dy) ? `${short(p.by)}–${p.dy}` : p.by ? `b. ${short(p.by)}` : p.dy ? `d. ${p.dy}` : "";
+const years = p => p.by && /^\d{4}$/.test(p.dy) ? `${short(p.by)}–${p.dy}` : p.living && !p.by ? "living" : p.by ? `b. ${short(p.by)}` : p.dy ? `d. ${p.dy}` : "";
+const dates = p => p.living ? (p.by ? [["Born", p.by]] : []) : [["Born", p.born], ["Died", p.died]];
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const colour = p => `var(--${p.place || "none"})`;
 
@@ -46,7 +59,7 @@ STACKS.forEach(([c, y, ids]) => ids.forEach((id, i) => place(id, c, y + i * S, S
 Object.assign(world.style, { width: TW + "px", height: TH + "px" });
 
 function line(from, to) {
-  const a = pos[from], b = pos[to], x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, m = (x1 + x2) / 2;
+  const a = pos[from], b = pos[to], flip = a.x > b.x, x1 = flip ? a.x : a.x + W, y1 = a.y + H / 2, x2 = flip ? b.x + W : b.x, y2 = b.y + H / 2, m = (x1 + x2) / 2;
   const e = document.createElementNS("http://www.w3.org/2000/svg", "path");
   e.setAttribute("d", `M${x1} ${y1}H${m}V${y2}H${x2}`); svg.append(e); edges[from] = [e, to];
 }
@@ -55,7 +68,7 @@ Object.entries(P).forEach(([id, p]) => { if (p.kind === "line") [p.father, p.mot
 Object.entries(PLACES).forEach(([k, v]) => $("#legend").insertAdjacentHTML("beforeend", `<span><i style="background:var(--${k})"></i>${v}</span>`));
 $("#legend").insertAdjacentHTML("beforeend", "<span>Small names are brothers and sisters</span>");
 
-/* Hover: summary, and the path from this person down to Marion */
+/* Hover: summary, and the path from this person down to Jeremy */
 function trace(id) {
   world.querySelectorAll(".on").forEach(e => e.classList.remove("on"));
   world.classList.toggle("tracing", !!id);
@@ -67,7 +80,7 @@ function trace(id) {
 function showTip(b) {
   const p = P[b.dataset.id];
   tip.style.borderLeft = "";
-  tip.innerHTML = `<b>${esc(full(p))}</b>Born: ${esc(p.born)}<br>Died: ${esc(p.died)}<p>${esc(p.brief)}</p>`;
+  tip.innerHTML = `<b>${esc(full(p))}</b>${dates(p).map(d => `${d[0]}: ${esc(d[1])}`).join("<br>")}<p>${esc(p.brief)}</p>`;
   tip.hidden = false;
   const r = b.getBoundingClientRect(), t = tip.getBoundingClientRect();
   tip.style.left = Math.max(8, Math.min(innerWidth - t.width - 8, r.left)) + "px";
@@ -97,8 +110,8 @@ function open(id) {
   const signin = p.records.some(r => r[1].includes("familysearch"));
   box.style.setProperty("--c", colour(p));
   box.innerHTML = `<button class="x" aria-label="Close">×</button><div class="in"><h2 id="box-name">${esc(full(p))}</h2>
-    <p class="rel">${esc(REL[id] || p.brief)}</p><dl><dt>Born</dt><dd>${esc(p.born)}</dd><dt>Died</dt><dd>${esc(p.died)}</dd></dl>
-    ${p.intro || (REL[id] && !p.facts.length) ? `<p>${esc(p.intro || p.brief)}</p>` : ""}
+    <p class="rel">${esc(REL[id] || p.brief)}</p><dl>${dates(p).map(d => `<dt>${d[0]}</dt><dd>${esc(d[1])}</dd>`).join("")}</dl>
+    ${p.intro || (REL[id] && !p.facts.length && !p.living) ? `<p>${esc(p.intro || p.brief)}</p>` : ""}
     ${p.facts.length ? `<h3>Life</h3><dl class="life">${p.facts.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>` : ""}
     ${fam.length ? `<h3>Family</h3><dl class="fam">${fam.map(f => `<dt>${f[0]}</dt><dd>${f[1].map(link).join(", ")}</dd>`).join("")}</dl>` : ""}
     ${p.records.length ? `<h3>Records</h3><ul class="recs">${p.records.map(r => `<li><a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])}</a></li>`).join("")}</ul>${signin ? `<p class="note">FamilySearch records need a free FamilySearch account to open.</p>` : ""}` : ""}</div>`;
@@ -128,7 +141,10 @@ function fit(glide) {
 }
 function start() {
   fit(); if (k >= .68) return;
-  k = .95; x = view.clientWidth - TW * k - 10; y = 14; draw(); // small screens open on Marion's end
+  const small = view.clientWidth < 640, room = view.clientHeight - (small ? 150 : 60);
+  k = Math.max(.6, Math.min(.95, room / (small ? 480 : 800))); // open on Jeremy, with his parents in view
+  const c = pos[small ? "barry" : "marion"], e = pos[small ? ROOT : "helene"];
+  x = Math.max((view.clientWidth - (c.x + e.x + W) * k) / 2, view.clientWidth - (e.x + W) * k - 14); y = room / 2 - (pos.barry.y + pos.donna.y + H) / 2 * k; draw();
 }
 function reveal(id) {
   if (view.hidden) return; const p = pos[id];

@@ -1,5 +1,5 @@
 :root{--ground:#e9efee;--card:#fff;--ink:#1c2f33;--soft:#52676a;--rule:#b9c8c7;--path:#235a4a;
---md:#2b7f94;--sc:#5a4b9a;--ga:#b4502f;--in:#8d7412;--pa:#3d62b8;--it:#3f8a45;--ie:#b0447c;--none:#93a3a3;
+--md:#2b7f94;--sc:#5a4b9a;--nc:#c98a1b;--ga:#b4502f;--in:#8d7412;--pa:#3d62b8;--it:#3f8a45;--ie:#b0447c;--none:#93a3a3;
 --name:"Libre Caslon Text",Georgia,serif;--body:"Libre Franklin",system-ui,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}

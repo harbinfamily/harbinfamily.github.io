@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), P = PEOPLE;
-const PLACES = { md: "Maryland", sc: "South Carolina", ga: "Georgia", pa: "Pennsylvania", it: "Italy", ie: "Ireland", in: "Indiana", none: "Not shown" };
+const PLACES = { md: "Maryland", nc: "North Carolina", sc: "South Carolina", ga: "Georgia", pa: "Pennsylvania", it: "Italy", ie: "Ireland", in: "Indiana", none: "Not shown" };
 /* Relationship to Jeremy, worked out from the parents */
 const ROOT = "jeremy", GENDEPTH = { [ROOT]: 0 }, REL = { [ROOT]: "The tree starts with Jeremy", lily: "Jeremy’s wife", jbuckley: "Lily’s father", helene: "Lily’s mother" };
 (function up(id, d) {
@@ -9,29 +9,45 @@ const ROOT = "jeremy", GENDEPTH = { [ROOT]: 0 }, REL = { [ROOT]: "The tree start
     up(a, d + 1);
   });
 })(ROOT, 1);
-/* Layout: columns run oldest (0) to youngest (10); Lily’s parents sit to her right (11). [id, column, y] */
-const W = 158, GAP = 24, H = 46, S = 25, X0 = 4;
-const SPOTS = [["william",0,20],["mary9",0,72],["john8",1,20],["nathaniel",2,20],["john6",3,20],["richard",4,20],["joel",4,206],
-  ["john4",5,20],["maryann",5,206],["nancy",5,258],["henderson",5,316],["riley",5,368],["jamesh",5,434],["sarah",5,486],["wilson",5,546],["gurganus",5,598],
-  ["armstead",5,712],["harrell",5,764],["elliott",5,822],["doris",5,874],["jmcgsr",5,934],["watson",5,986],["michel",5,1072],["concetta",5,1124],
-  ["rcoombs",5,1290],["hogan",5,1342],["barton",5,1400],["mcconnell",5,1452],
-  ["charles",6,20],["marylou",6,342],["jamesf",6,434],["mollie",6,646],["sonney",6,738],["eudora",6,848],["jmcg",6,960],["willie",6,1012],
-  ["urbanopic",6,1098],["angela",6,1150],["cheney",6,1212],["coker",6,1264],["wmcoombs",6,1316],["emily",6,1426],
-  ["curtis",7,20],["annie",7,434],["tobe",7,790],["ruth",7,986],["prencipe",7,1072],["marypic",7,1124],["boyd",7,1238],["effie",7,1370],
-  ["marion",8,380],["mildredm",8,790],["urbano",8,1098],["dorothy",8,1240],["barry",9,690],["donna",9,1098],
-  ["jeremy",10,866],["lily",10,918],["jbuckley",11,892],["helene",11,944]];
-const STACKS = [[5,68,["wben","wiley","jrich","thomasf","berry"]],
-  [6,68,["cwilliam","amanda","ann","george","alexander","minerva","johnr"]],
-  [6,482,["laura","lillie","fanny","edward","melvin","ollie"]],
-  [7,482,["mildred","jamesb","margaretta","lilly","otis","myrtis","maryagnes"]],
-  [8,428,["curtisjr","maurice","maryv","travis"]], [9,738,["gary"]]];
+/* Layout: columns run oldest (0) to youngest (10), and each family is packed as close together as it will go.
+   To add someone, add them to people.js and link them as father or mother; brothers and sisters go in UNDER. */
+const W = 158, GAP = 24, H = 46, S = 25, X0 = 4, LAST = 10;
+const UNDER = { john4: ["wben","wiley","jrich","thomasf","berry"], charles: ["cwilliam","amanda","ann","george","alexander","minerva","johnr"],
+  jamesf: ["laura","lillie","fanny","edward","melvin","ollie"], annie: ["mildred","jamesb","margaretta","lilly","otis","myrtis","maryagnes"],
+  marion: ["curtisjr","maurice","maryv","travis"], barry: ["gary"] };
+const BELOW = { maryann: "nancy", william: "mary9", jeremy: "lily" }; // full-size cards kept under another
+const SPOTS = [], STACKS = [];
+(function layout() {
+  const near = (id, col) => {
+    const p = P[id], kin = [[p.father, "f"], [p.mother, "m"]].filter(q => q[0]).map(q => near(q[0], col - 1));
+    let at = 0, set = { spots: [], stacks: [], top: {}, bottom: {} };
+    if (kin.length) {
+      const [f, m] = kin; set = f; at = f.at;
+      if (m) {
+        const d = Math.max(...Object.keys(m.top).filter(c => c in f.bottom).map(c => f.bottom[c] + (+c === col - 1 ? 6 : 12) - m.top[c]));
+        m.spots.forEach(s => set.spots.push([s[0], s[1], s[2] + d])); m.stacks.forEach(s => set.stacks.push([s[0], s[1] + d, s[2]]));
+        for (const c in m.top) { set.top[c] ??= m.top[c] + d; set.bottom[c] = m.bottom[c] + d; }
+        // sit nearer the husband or wife, so couples stay close
+        const child = Object.values(P).find(q => q.father === id || q.mother === id), t = !child || !child.mother || !child.father ? .5 : child.father === id ? .85 : .15;
+        at = f.at + (m.at + d - f.at) * t;
+      }
+    }
+    let end = at + H; set.spots.push([id, col, at]);
+    if (UNDER[id]) { set.stacks.push([col, end + 2, UNDER[id]]); end += 2 + UNDER[id].length * S; }
+    if (BELOW[id]) { set.spots.push([BELOW[id], col, end + 6]); end += 6 + H; }
+    set.top[col] = at; set.bottom[col] = end; set.at = at; return set;
+  };
+  const all = near(ROOT, LAST), up = 20 - Math.min(...Object.values(all.top));
+  all.spots.forEach(s => SPOTS.push([s[0], s[1], s[2] + up])); all.stacks.forEach(s => STACKS.push([s[0], s[1] + up, s[2]]));
+  const y = SPOTS.find(s => s[0] === "lily")[2]; SPOTS.push(["jbuckley", LAST + 1, y - 26], ["helene", LAST + 1, y + 26]); // Lily’s parents sit to her right
+})();
 /* List view: one section per generation */
 const depth = id => GENDEPTH[id] ?? (P[id].father in GENDEPTH ? GENDEPTH[P[id].father] - 1 : { lily: 0, jbuckley: 1, helene: 1, nancy: GENDEPTH.john4, mary9: GENDEPTH.william }[id]);
 const GENS = ["Jeremy and Lily", "Parents and uncle", "Grandparents and their brothers and sisters", "Great-grandparents and their brothers and sisters",
-  "2nd great-grandparents and their brothers and sisters", "3rd great-grandparents and their brothers and sisters", "Earlier generations"]
+  "2nd great-grandparents and their brothers and sisters", "3rd great-grandparents and their brothers and sisters", "4th great-grandparents", "Earlier generations"]
   .map((t, i, all) => [t, [...SPOTS.map(s => s[0]), ...STACKS.flatMap(s => s[2])].filter(id => Math.min(depth(id), all.length - 1) === i)
     .sort((a, b) => depth(a) - depth(b))]);
-const COLS = 12, TW = X0 * 2 + COLS * W + (COLS - 1) * GAP, TH = 1510;
+const COLS = 12, TW = X0 * 2 + COLS * W + (COLS - 1) * GAP, TH = Math.max(...SPOTS.map(s => s[2] + H), ...STACKS.map(s => s[1] + s[2].length * S)) + 12;
 const world = $("#world"), view = $("#view"), svg = $("#lines"), tip = $("#tip"), box = $("#box");
 const pos = {}, nodes = {}, edges = {};
 const full = p => [p.first, p.last].filter(Boolean).join(" ");
@@ -142,7 +158,7 @@ function fit(glide) {
 function start() {
   fit(); if (k >= .68) return;
   const small = view.clientWidth < 640, room = view.clientHeight - (small ? 150 : 60);
-  k = Math.max(.6, Math.min(.95, room / (small ? 480 : 800))); // open on Jeremy, with his parents in view
+  k = Math.max(.6, Math.min(.95, room / (pos.donna.y - pos.barry.y + (small ? 90 : 420)))); // open on Jeremy, with his parents in view
   const c = pos[small ? "barry" : "marion"], e = pos[small ? ROOT : "helene"];
   x = Math.max((view.clientWidth - (c.x + e.x + W) * k) / 2, view.clientWidth - (e.x + W) * k - 14); y = room / 2 - (pos.barry.y + pos.donna.y + H) / 2 * k; draw();
 }

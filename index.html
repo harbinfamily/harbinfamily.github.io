@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Harbin and Gossett family tree</title>
+<meta name="description" content="Nine generations of the Harbin and Gossett families, from colonial Maryland to Georgia.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 8h10v16H4M14 16h14' fill='none' stroke='%23235a4a' stroke-width='4'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Libre+Franklin:wght@400;500;650&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Harbin and Gossett family tree</h1>
+  <div class="tools">
+    <div class="views" role="group" aria-label="View">
+      <button id="v-tree" aria-pressed="true">Tree</button>
+      <button id="v-list" aria-pressed="false">List</button>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Find a person" aria-label="Find a person" autocomplete="off">
+      <ul id="hits" hidden></ul>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="view" aria-label="Family tree. Drag to move around.">
+    <div id="world"><svg id="lines" aria-hidden="true"></svg></div>
+  </div>
+  <div id="list" hidden></div>
+  <div id="legend"><span>Born in</span></div>
+  <div id="zoom" role="group" aria-label="Zoom">
+    <button id="zin" aria-label="Zoom in">+</button>
+    <button id="zout" aria-label="Zoom out">−</button>
+    <button id="fit">Whole tree</button>
+  </div>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="box" aria-labelledby="box-name"></dialog>
+<noscript>This family tree needs JavaScript to display.</noscript>
+<script src="people.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

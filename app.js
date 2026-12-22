@@ -1,0 +1,189 @@
+const $ = s => document.querySelector(s), P = PEOPLE;
+const PLACES = { md: "Maryland", sc: "South Carolina", ga: "Georgia", in: "Indiana", none: "Not recorded" };
+// Relationship to Marion, for the direct line
+const REL = { marion: "The tree starts with Marion", curtis: "Marion’s father", annie: "Marion’s mother",
+  charles: "Marion’s grandfather", jamesf: "Marion’s grandfather", mollie: "Marion’s grandmother",
+  john4: "Marion’s great-grandfather", maryann: "Marion’s great-grandmother", jamesh: "Marion’s great-grandfather", sarah: "Marion’s great-grandmother",
+  richard: "Marion’s 2nd great-grandfather", joel: "Marion’s 2nd great-grandfather", john6: "Marion’s 3rd great-grandfather",
+  nathaniel: "Marion’s 4th great-grandfather", john8: "Marion’s 5th great-grandfather", william: "Marion’s 6th great-grandfather" };
+/* Layout: columns run oldest (0) to youngest (8). [id, column, y] */
+const W = 158, GAP = 24, H = 46, S = 25, X0 = 4;
+const SPOTS = [["william",0,20],["mary9",0,72],["john8",1,20],["nathaniel",2,20],["john6",3,20],["richard",4,20],
+  ["john4",5,20],["maryann",5,206],["nancy",5,258],["joel",4,206],["charles",6,20],["curtis",7,20],["marion",8,168],
+  ["annie",7,316],["jamesf",6,316],["mollie",6,522],["jamesh",5,336],["sarah",5,388]];
+const STACKS = [[5,68,["wben","wiley","jrich","thomasf","berry"]],
+  [6,68,["cwilliam","amanda","ann","george","alexander","minerva","johnr"]],
+  [6,364,["laura","lillie","fanny","edward","melvin","ollie"]],
+  [7,364,["mildred","jamesb","margaretta","lilly","otis","myrtis","maryagnes"]]];
+const GENS = [["Marion", ["marion"]], ["Parents, aunts and uncles", ["curtis","annie",...STACKS[3][2]]],
+  ["Grandparents and their brothers and sisters", ["charles",...STACKS[1][2],"jamesf","mollie",...STACKS[2][2]]],
+  ["Great-grandparents and John Toliver’s brothers", ["john4","maryann","nancy",...STACKS[0][2],"jamesh","sarah"]],
+  ["Earlier generations", ["richard","joel","john6","nathaniel","john8","william","mary9"]]];
+const TW = X0 * 2 + 9 * W + 8 * GAP, TH = 588;
+const world = $("#world"), view = $("#view"), svg = $("#lines"), tip = $("#tip"), box = $("#box");
+const pos = {}, nodes = {}, edges = {};
+const full = p => [p.first, p.last].filter(Boolean).join(" ");
+const short = y => y.replace("about ", "c. ");
+const years = p => p.by && /^\d{4}$/.test(p.dy) ? `${short(p.by)}–${p.dy}` : p.by ? `b. ${short(p.by)}` : p.dy ? `d. ${p.dy}` : "";
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const colour = p => `var(--${p.place || "none"})`;
+
+function card(id, sib) {
+  const p = P[id], b = document.createElement("button");
+  b.className = "p" + (sib ? " sib" : ""); b.dataset.id = id; b.style.setProperty("--c", colour(p));
+  b.innerHTML = sib ? `<b>${esc(p.tree || p.first)}</b><span>${short(p.by)}${/^\d{4}$/.test(p.dy) ? "–" + p.dy : ""}</span>`
+    : `<b>${esc(p.first)}</b><span>${esc([p.last, years(p)].filter(Boolean).join(", "))}</span>`;
+  b.setAttribute("aria-label", `${full(p)}, ${years(p) || "dates not known"}`);
+  return b;
+}
+function place(id, col, y, h, sib) {
+  const b = card(id, sib), x = X0 + col * (W + GAP);
+  Object.assign(b.style, { left: x + "px", top: y + "px", width: W + "px", height: h + "px" });
+  pos[id] = { x, y, h }; nodes[id] = b; world.append(b);
+}
+SPOTS.forEach(([id, c, y]) => place(id, c, y, H));
+STACKS.forEach(([c, y, ids]) => ids.forEach((id, i) => place(id, c, y + i * S, S - 2, true)));
+Object.assign(world.style, { width: TW + "px", height: TH + "px" });
+
+function line(from, to) {
+  const a = pos[from], b = pos[to], x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, m = (x1 + x2) / 2;
+  const e = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  e.setAttribute("d", `M${x1} ${y1}H${m}V${y2}H${x2}`); svg.append(e); edges[from] = [e, to];
+}
+Object.entries(P).forEach(([id, p]) => { if (p.kind === "line") [p.father, p.mother].forEach(k => k && line(k, id)); });
+
+Object.entries(PLACES).forEach(([k, v]) => $("#legend").insertAdjacentHTML("beforeend", `<span><i style="background:var(--${k})"></i>${v}</span>`));
+$("#legend").insertAdjacentHTML("beforeend", "<span>Small names are brothers and sisters</span>");
+
+/* Hover: summary, and the path from this person down to Marion */
+function trace(id) {
+  world.querySelectorAll(".on").forEach(e => e.classList.remove("on"));
+  world.classList.toggle("tracing", !!id);
+  if (!id) return;
+  nodes[id].classList.add("on");
+  let at = P[id].kind === "line" ? id : P[id].kind === "sib" ? P[id].father : null;
+  while (at) { nodes[at].classList.add("on"); const e = edges[at]; if (!e) break; e[0].classList.add("on"); at = e[1]; }
+}
+function showTip(b) {
+  const p = P[b.dataset.id];
+  tip.style.borderLeft = "";
+  tip.innerHTML = `<b>${esc(full(p))}</b>Born: ${esc(p.born)}<br>Died: ${esc(p.died)}<p>${esc(p.brief)}</p>`;
+  tip.hidden = false;
+  const r = b.getBoundingClientRect(), t = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(innerWidth - t.width - 8, r.left)) + "px";
+  tip.style.top = (r.bottom + 8 + t.height < innerHeight ? r.bottom + 8 : Math.max(8, r.top - t.height - 8)) + "px";
+}
+const hideTip = () => { tip.hidden = true; trace(null); };
+document.querySelector("main").addEventListener("pointerover", e => {
+  if (e.pointerType === "touch" || drag) return;
+  const b = e.target.closest(".p"); if (!b) return hideTip();
+  showTip(b); if (world.contains(b)) trace(b.dataset.id);
+});
+document.querySelector("main").addEventListener("pointerleave", hideTip);
+world.addEventListener("focusin", e => { const b = e.target.closest(".p"); if (b && b.matches(":focus-visible")) { reveal(b.dataset.id); trace(b.dataset.id); } });
+
+/* Box with the full story */
+const link = id => `<button data-go="${id}">${esc(full(P[id]))}</button>`;
+function open(id) {
+  const p = P[id], fam = [];
+  if (p.father) fam.push(["Father", [p.father]]);
+  if (p.mother) fam.push(["Mother", [p.mother]]);
+  if (p.spouses) fam.push([p.spouses.length > 1 ? "Marriages" : p.sex === "f" ? "Husband" : "Wife", p.spouses]);
+  const kin = Object.keys(P), kids = kin.filter(k => P[k].father === id || P[k].mother === id);
+  const sibs = p.father ? kin.filter(k => k !== id && P[k].father === p.father) : [];
+  const age = k => +(P[k].by.match(/\d{4}/) || [0])[0], sort = a => a.sort((x, y) => age(x) - age(y));
+  if (kids.length) fam.push([kids.length > 1 ? "Children" : "Child", sort(kids)]);
+  if (sibs.length) fam.push(["Brothers and sisters", sort(sibs)]);
+  const signin = p.records.some(r => r[1].includes("familysearch"));
+  box.style.setProperty("--c", colour(p));
+  box.innerHTML = `<button class="x" aria-label="Close">×</button><div class="in"><h2 id="box-name">${esc(full(p))}</h2>
+    <p class="rel">${esc(REL[id] || p.brief)}</p><dl><dt>Born</dt><dd>${esc(p.born)}</dd><dt>Died</dt><dd>${esc(p.died)}</dd></dl>
+    ${p.intro || (REL[id] && !p.facts.length) ? `<p>${esc(p.intro || p.brief)}</p>` : ""}
+    ${p.facts.length ? `<h3>Life</h3><dl class="life">${p.facts.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>` : ""}
+    ${fam.length ? `<h3>Family</h3><dl class="fam">${fam.map(f => `<dt>${f[0]}</dt><dd>${f[1].map(link).join(", ")}</dd>`).join("")}</dl>` : ""}
+    ${p.records.length ? `<h3>Records</h3><ul class="recs">${p.records.map(r => `<li><a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])}</a></li>`).join("")}</ul>${signin ? `<p class="note">FamilySearch records need a free FamilySearch account to open.</p>` : ""}` : ""}</div>`;
+  hideTip(); if (!box.open) box.showModal(); box.scrollTop = 0;
+  history.replaceState(null, "", "#" + id);
+}
+box.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { reveal(go.dataset.go); open(go.dataset.go); box.querySelector(".x").focus(); }
+  else if (e.target === box || e.target.closest(".x")) box.close();
+});
+box.addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
+
+/* Move and zoom */
+let k = 1, x = 0, y = 0, drag = null, moved = false; const pts = new Map();
+function draw(glide) {
+  const w = view.clientWidth, h = view.clientHeight, m = 60;
+  x = Math.min(w - m, Math.max(m - TW * k, x)); y = Math.min(h - m, Math.max(m - TH * k, y));
+  world.classList.toggle("glide", !!glide); world.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+}
+function zoom(f, cx = view.clientWidth / 2, cy = view.clientHeight / 2, glide) {
+  const n = Math.min(2.5, Math.max(.2, k * f)); x = cx - (cx - x) * n / k; y = cy - (cy - y) * n / k; k = n; draw(glide);
+}
+function fit(glide) {
+  const w = view.clientWidth, h = view.clientHeight;
+  k = Math.min(1.35, (w - 32) / TW, (h - 80) / TH); x = (w - TW * k) / 2; y = Math.max(16, (h - 50 - TH * k) / 2); draw(glide);
+}
+function start() {
+  fit(); if (k >= .68) return;
+  k = .95; x = view.clientWidth - TW * k - 10; y = 14; draw(); // small screens open on Marion's end
+}
+function reveal(id) {
+  if (view.hidden) return; const p = pos[id];
+  if (k < .6) k = .95;
+  const l = p.x * k + x, t = p.y * k + y;
+  if (l < 20 || t < 20 || l + W * k > view.clientWidth - 20 || t + p.h * k > view.clientHeight - 70) {
+    x = view.clientWidth / 2 - (p.x + W / 2) * k; y = view.clientHeight / 2 - (p.y + p.h / 2) * k; draw(true);
+  }
+}
+view.addEventListener("pointerdown", e => { if (e.button) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = false; drag = [e.clientX, e.clientY]; });
+addEventListener("pointermove", e => {
+  const o = pts.get(e.pointerId); if (!o) return;
+  if (pts.size === 1) {
+    if (!moved && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 6) return;
+    if (!moved) { moved = true; hideTip(); view.classList.add("drag"); }
+    x += e.clientX - o[0]; y += e.clientY - o[1]; draw();
+  } else {
+    moved = true; const q = [...pts].find(([i]) => i !== e.pointerId)[1], r = view.getBoundingClientRect();
+    const a = Math.hypot(o[0] - q[0], o[1] - q[1]), b = Math.hypot(e.clientX - q[0], e.clientY - q[1]);
+    x += (e.clientX - o[0]) / 2; y += (e.clientY - o[1]) / 2;
+    zoom(b / (a || 1), (e.clientX + q[0]) / 2 - r.left, (e.clientY + q[1]) / 2 - r.top);
+  }
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+});
+const up = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; view.classList.remove("drag"); } };
+addEventListener("pointerup", up); addEventListener("pointercancel", up);
+view.addEventListener("wheel", e => {
+  e.preventDefault(); hideTip(); const r = view.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) zoom(Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top);
+  else { x -= e.deltaX; y -= e.deltaY; draw(); }
+}, { passive: false });
+document.querySelector("main").addEventListener("click", e => { const b = e.target.closest(".p"); if (b && !(moved && view.contains(b))) open(b.dataset.id); });
+$("#zin").onclick = () => zoom(1.25, undefined, undefined, true); $("#zout").onclick = () => zoom(.8, undefined, undefined, true); $("#fit").onclick = () => fit(true);
+
+/* List view */
+GENS.forEach(([t, ids]) => { const s = document.createElement("section"), d = document.createElement("div"); s.innerHTML = `<h2>${t}</h2>`; ids.forEach(id => d.append(card(id))); s.append(d); $("#list").append(s); });
+function show(list) {
+  $("#list").hidden = !list; view.hidden = $("#zoom").hidden = $("#legend").hidden = list; hideTip();
+  $("#v-tree").setAttribute("aria-pressed", !list); $("#v-list").setAttribute("aria-pressed", list);
+}
+$("#v-tree").onclick = () => show(false); $("#v-list").onclick = () => show(true);
+
+/* Search */
+const q = $("#q"), hits = $("#hits");
+q.oninput = () => {
+  const words = q.value.toLowerCase().trim().split(/\s+/); if (!words[0]) return void (hits.hidden = true);
+  const got = Object.keys(P).filter(id => { const t = (full(P[id]) + " " + P[id].by + " " + P[id].dy).toLowerCase(); return words.every(w => t.includes(w)); });
+  hits.innerHTML = got.length ? got.map(id => `<li><button data-id="${id}">${esc(full(P[id]))} <small>${esc(years(P[id]))}</small></button></li>`).join("") : "<p>No one by that name. Try a first name or a year.</p>";
+  hits.hidden = false;
+};
+const pick = id => { hits.hidden = true; q.value = ""; reveal(id); open(id); };
+hits.onclick = e => { const b = e.target.closest("button"); if (b) pick(b.dataset.id); };
+q.onkeydown = e => { if (e.key === "Enter") { const b = hits.querySelector("button"); if (b && !hits.hidden) { e.preventDefault(); pick(b.dataset.id); } } if (e.key === "Escape") hits.hidden = true; };
+document.addEventListener("click", e => { if (!e.target.closest(".search")) hits.hidden = true; });
+
+start(); let lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; if (!view.hidden) start(); } });
+const h = location.hash.slice(1); if (Object.hasOwn(P, h)) { reveal(h); open(h); }

@@ -14,7 +14,7 @@ const ROOT = "jeremy", GENDEPTH = { [ROOT]: 0 }, REL = { [ROOT]: "The tree start
 const W = 158, GAP = 24, H = 46, S = 25, X0 = 4, LAST = 10;
 const UNDER = { john4: ["wben","wiley","jrich","thomasf","berry"], charles: ["cwilliam","amanda","ann","george","alexander","minerva","johnr"],
   jamesf: ["laura","lillie","fanny","edward","melvin","ollie"], annie: ["mildred","jamesb","margaretta","lilly","otis","myrtis","maryagnes"],
-  marion: ["curtisjr","maurice","maryv","travis"], barry: ["gary"] };
+  marion: ["curtisjr","maurice","maryv","travis"], barry: ["gary"], riley: ["edriley"] };
 const BELOW = { maryann: "nancy", william: "mary9", jeremy: "lily" }; // full-size cards kept under another
 const SPOTS = [], STACKS = [];
 (function layout() {

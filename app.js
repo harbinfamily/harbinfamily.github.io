@@ -276,9 +276,8 @@ Object.entries(P).forEach(([id, p]) => {
     const place = full.split(", ").slice(1).join(", "), broad = BROAD.test(place) ? place : "";
     add(`${word} ${full.replace(/^(About|Between)/, w => w.toLowerCase())}.`, n, spotOf(full), word, short(y || n)); if (broad) EVENTS[EVENTS.length - 1].broad = broad;
   });
-  p.facts.forEach((f, i) => { const n = (f[0].match(/\d{4}/) || [])[0]; add(f[1], n, WHERE[id]?.[i], /^Married/.test(f[1]) ? "Married" : /^(Buried|Borrowed)/.test(f[1]) ? "After" : "Life", f[0]); });
+  p.facts.forEach((f, i) => { const n = (f[0].match(/\d{4}/) || [])[0]; add(f[1], n, f[2] || WHERE[id]?.[i], /^Married/.test(f[1]) ? "Married" : /^(Buried|Borrowed)/.test(f[1]) ? "After" : "Life", f[0]); });
 });
-EVENTS.push({ id: "nathaniel", text: "The family moved from Maryland to the Pendleton District of South Carolina in the 1790s.", year: 1790, when: "1790s", spot: "pendletonsc", kind: "Life" });
 const RANK = { Born: 0, Life: 1, Married: 1, Died: 2, After: 3 };
 EVENTS.sort((a, b) => a.year - b.year || RANK[a.kind] - RANK[b.kind]);
 
@@ -292,7 +291,7 @@ const STATES = [["Georgia", 32.75, -83.45], ["South Carolina", 33.95, -80.95], [
 const MOVES = []; // a person's next recorded place, when it is somewhere new
 Object.keys(P).forEach(id => { let last = null; EVENTS.forEach(e => { if (e.id !== id || !e.spot || e.kind === "After") return; if (last && last !== e.spot) MOVES.push({ id, a: last, b: e.spot, year: e.year }); last = e.spot; }); });
 const INK = { harbin: "#9a7a3e", milner: "#4f9457", principe: "#4b86a5", buckles: "#b26a68", lily: "#7a6aa5", root: "#666" };
-const AREAS = { us: () => Object.keys(SPOTS_AT).filter(s => SPOTS_AT[s][1] !== "Italy" && !SPOTS_AT[s].unused), Georgia: () => Object.keys(SPOTS_AT).filter(s => SPOTS_AT[s][1] === "Georgia" && !SPOTS_AT[s].unused), Italy: () => ["troia", "molise"] };
+const AREAS = { us: () => Object.keys(SPOTS_AT).filter(s => !["Italy", "Florida"].includes(SPOTS_AT[s][1]) && !SPOTS_AT[s].unused), Georgia: () => Object.keys(SPOTS_AT).filter(s => SPOTS_AT[s][1] === "Georgia" && !SPOTS_AT[s].unused), Italy: () => ["troia", "molise"] };
 let year = LAST_YEAR, who = null, spotOpen = null, seen = null, anim = 0, playing = 0, groups = [], home = {};
 const live = e => e.year <= year && (!who || e.id === who), recent = e => year >= LAST_YEAR || e.year > year - 10;
 

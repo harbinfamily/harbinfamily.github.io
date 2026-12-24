@@ -2,31 +2,22 @@
    born/died: shown in full. by/dy: years for the small cards.
    place: birthplace colour key (md, nc, sc, ga, pa, in, it, ie) or null when no record says.
    living: true = name and birth year only, no dates or places.
+   facts: [year, text, map spot]. The spot is a name from SPOTS_AT in events.js; older entries list theirs in WHERE there.
    kind: "line" = direct ancestor, "spouse" = other marriage, "sib" = brother or sister. */
 const FS = "https://www.familysearch.org/ark:/61903/";
 const PEOPLE = {
-  marion: {
-    first: "Marion Lane", last: "Harbin", kind: "line", sex: "m",
-    by: "1921", dy: "2018", born: "26 January 1921, East Point, Georgia", died: "29 July 2018, Columbus, Georgia",
-    place: "ga", father: "curtis", mother: "annie", spouses: ["mildredm"],
-    brief: "Owned Lane, Regal and Harbin Jewelers.",
+  marion: { first: "Marion Lane", last: "Harbin", kind: "line", sex: "m", by: "1921", dy: "2018", born: "26 January 1921, East Point, Georgia", died: "29 July 2018, Columbus, Georgia", place: "ga", father: "curtis", mother: "annie", spouses: ["mildredm"], brief: "Owned Lane, Regal and Harbin Jewelers.",
     facts: [
-      ["1942", "Registered for the draft at 21. He was living on Ben Hill Road, Atlanta, and working for Walter R. Thomas at 2 Edgewood Avenue. He did not serve in the military."],
-      ["Later", "Owned Lane, Regal and Harbin Jewelers."]
+      ["1942","Registered for the draft at 21, giving his mother as his contact. He was living on Ben Hill Road, Atlanta, and working for Walter R. Thomas at 2 Edgewood Avenue. He did not serve in the military.","atlantaga"],
+      ["Later","Owned Lane, Regal and Harbin Jewelers."]
     ],
-    records: [["1942 draft card", FS + "1:1:Q2QH-VCJJ"], ["2018 obituary", FS + "1:1:61XJ-DL4N"]]
-  },
-  curtis: {
-    first: "Curtis Clifford", last: "Harbin Sr.", kind: "line", sex: "m",
-    by: "1893", dy: "1978", born: "7 June 1893, Douglas County, Georgia", died: "3 May 1978, Atlanta, Georgia",
-    place: "ga", father: "charles", mother: "marylou", spouses: ["annie"],
-    brief: "Bank clerk in Atlanta in 1917.",
+    records: [["1942 draft card", FS + "1:1:Q2QH-VCJJ"], ["2018 obituary", FS + "1:1:61XJ-DL4N"]] },
+  curtis: { first: "Curtis Clifford", last: "Harbin Sr.", kind: "line", sex: "m", by: "1893", dy: "1978", born: "7 June 1893, Douglas County, Georgia", died: "3 May 1978, Atlanta, Georgia", place: "ga", father: "charles", mother: "marylou", spouses: ["annie"], brief: "Bank clerk in Atlanta in 1917.",
     facts: [
-      ["1916", "Married Annie Mae Gossett in Fulton County on 18 September."],
-      ["1917", "Registered for the First World War draft at 24. He was married, living in East Point, and working as a clerk at the Third National Bank in Atlanta. The card describes him as medium build, with grey eyes and brown hair."]
+      ["1916","Married Annie Mae Gossett in Fulton County on 18 September.","fultonga"],
+      ["1917","Registered for the First World War draft at 24. He was married, living in East Point, and working as a clerk at the Third National Bank in Atlanta. He asked for an exemption to support his wife, and no record shows that he served. The card describes him as medium build, with grey eyes and brown hair.","eastpointga"]
     ],
-    records: [["1917 draft card", FS + "1:1:KZZ8-9WV"]]
-  },
+    records: [["1917 draft card", FS + "1:1:KZZ8-9WV"]] },
   charles: {
     first: "Charles Barry", last: "Harbin", kind: "line", sex: "m",
     by: "1866", dy: "1928", born: "15 January 1866, Gwinnett County, Georgia", died: "13 November 1928, Atlanta, Georgia",
@@ -39,49 +30,38 @@ const PEOPLE = {
     ],
     records: [["1870 census", FS + "1:1:MC3Q-24Z"], ["1880 census", FS + "1:1:M8G3-9P1"]]
   },
-  john4: {
-    first: "John Toliver", last: "Harbin", kind: "line", sex: "m",
-    by: "1831", dy: "1909", born: "28 May 1831, Gwinnett County, Georgia", died: "11 November 1909, Gwinnett County, Georgia",
-    place: "ga", father: "richard", spouses: ["maryann", "nancy"],
-    brief: "Small farmer, Confederate conscript, and father of at least 14.",
-    intro: "John Toliver spent most of his life as a small farmer in Gwinnett County. He married twice and had at least 14 children. Much of what we know comes from his own sworn pension application.",
+  john4: { first: "John Toliver", last: "Harbin", kind: "line", sex: "m", by: "1831", dy: "1909", born: "28 May 1831, Gwinnett County, Georgia", died: "11 November 1909, Gwinnett County, Georgia", place: "ga", father: "richard", spouses: ["maryann","nancy"], brief: "Small farmer, Confederate conscript, and father of at least 14.", intro: "John Toliver spent most of his life as a small farmer in Gwinnett County. He married twice and had at least 14 children. Much of what we know comes from his own sworn pension application.",
     facts: [
-      ["1850", "Living at 18 in his father’s household in Gwinnett County. On 17 December he married Mary Ann Johnson."],
-      ["1860", "Farming in Gwinnett County. He owned no land and had $280 in personal property."],
-      ["1862", "Conscripted in July at Calhoun, Georgia. He was assigned to the 38th Georgia but kept at Calhoun as a post guard for about two years."],
-      ["1864", "Sent to Maxwell’s Battery, Georgia Light Artillery, on the coast below Savannah."],
-      ["1865", "At home on sick furlough when the Confederacy surrendered. He was paroled in Atlanta."],
-      ["1874", "Asked the county court to protect his household goods from creditors. The list came to $690.45: a bay mare and colt, a yoke of oxen, three cows with calves, about 14 hogs, 10 sheep, seven plows, a loom, two spinning wheels, three feather beds, a clock and a looking glass."],
-      ["1882", "Married Nancy E. Gresham on 31 December, after Mary Ann’s death."],
-      ["1897", "Living near Chapel Hill in Douglas County with Nancy and six young children. He was granted a Confederate pension of $60 a year."],
-      ["1900", "Moved back to Gwinnett County, where he drew the pension through 1909."]
+      ["1850","Living at 18 in his father’s household in Gwinnett County. On 17 December he married Mary Ann Johnson.","gwinnettga"],
+      ["1860","Farming in Gwinnett County, with Mary and four young children at home. He owned no land and had $280 in personal property.","gwinnettga"],
+      ["1862","Conscripted in July at Calhoun, Georgia. He was assigned to the 38th Georgia but kept at Calhoun as a post guard for about two years.","calhounga"],
+      ["1864","Sent to Maxwell’s Battery, Georgia Light Artillery, on the coast below Savannah.","coast"],
+      ["1865","At home on sick furlough when the Confederacy surrendered. He was paroled in Atlanta. He had served about two years and three months.","atlantaga"],
+      ["1870","Working as a laborer in Gwinnett County, with Mary and seven children at home. The census marks him, Mary and their eldest, William, as unable to read or write.","gwinnettga"],
+      ["1874","Asked the county court to protect his household goods from creditors. The list came to $690.45: a bay mare and colt, a yoke of oxen, three cows with calves, about 14 hogs, 10 sheep, geese and chickens, an ox wagon and cart, seven plows, 600 pounds of bacon, corn and fodder, a loom, two spinning wheels, three feather beds, a clock, a looking glass and a single-barrel shotgun."],
+      ["1880","Farming in Gwinnett County, with four children still at home.","gwinnettga"],
+      ["1882","Married Nancy E. Gresham on 31 December, after Mary Ann’s death.","gwinnettga"],
+      ["1897","Living near Chapel Hill in Douglas County with Nancy and six young children, with property worth $30 to $40. He was granted a Confederate pension of $60 a year. He signed with a mark. Levi Chewning, who had served with him at Calhoun, swore to his story.","douglasga"],
+      ["1900","Moved back to Gwinnett County, where he drew the pension through 1909.","gwinnettga"],
+      ["1904","Pension papers say he had dropsy and paralysis. Doctors had found heart disease in 1897, and by 1907 he had been bedridden for six years.","gwinnettga"],
+      ["1909","Died in Gwinnett County on 11 November. The family bought his burial outfit the next day for $48.85.","gwinnettga"]
     ],
-    records: [["1850 census", FS + "1:1:MZY5-3K9"], ["1850 marriage", FS + "1:1:FWQ9-S6N"], ["1860 census", FS + "1:1:MZMV-XNM"], ["1870 census", FS + "1:1:MC3Q-24Z"], ["1880 census", FS + "1:1:M8G3-9P1"], ["1882 marriage", FS + "1:1:FWQ9-ZYZ"], ["Pension, Douglas County", FS + "1:1:73FQ-RS6Z"], ["Pension, Gwinnett County", FS + "1:1:73FQ-RSW2"], ["1900 census", FS + "1:1:M3NJ-Z45"]]
-  },
-  maryann: {
-    first: "Mary Ann", last: "Johnson", kind: "line", sex: "f",
-    by: "about 1833", dy: "1880–82", born: "About 1833", died: "Between 1880 and 1882",
-    place: null, father: "joel", spouses: ["john4"],
-    brief: "First wife of John Toliver Harbin.",
+    records: [["1850 census", FS + "1:1:MZY5-3K9"], ["1850 marriage", FS + "1:1:FWQ9-S6N"], ["1860 census", FS + "1:1:MZMV-XNM"], ["1870 census", FS + "1:1:MC3Q-24Z"], ["1880 census", FS + "1:1:M8G3-9P1"], ["1882 marriage", FS + "1:1:FWQ9-ZYZ"], ["Pension, Douglas County", FS + "1:1:73FQ-RS6Z"], ["Pension, Gwinnett County", FS + "1:1:73FQ-RSW2"], ["1900 census", FS + "1:1:M3NJ-Z45"], ["Army service index", FS + "1:1:F9XZ-NM3"]] },
+  maryann: { first: "Mary Ann", last: "Johnson", kind: "line", sex: "f", by: "about 1833", dy: "1880–82", born: "About 1833", died: "Between 1880 and 1882", place: null, father: "joel", spouses: ["john4"], brief: "First wife of John Toliver Harbin.",
     facts: [
-      ["1850", "Married John Toliver Harbin in Gwinnett County on 17 December."],
-      ["1870", "Keeping house in Gwinnett County at 37, with seven children at home."],
-      ["1880", "Age 47 in the census. She had died by the end of 1882, when John remarried."]
+      ["1850","Married John Toliver Harbin in Gwinnett County on 17 December.","gwinnettga"],
+      ["1860","Age 27, in Gwinnett County with John and four young children.","gwinnettga"],
+      ["1870","Keeping house in Gwinnett County at 37, with seven children at home. The census marks her as unable to read or write.","gwinnettga"],
+      ["1880","Age 47 in the census. She had died by the end of 1882, when John remarried.","gwinnettga"]
     ],
-    records: [["1850 marriage", FS + "1:1:FWQ9-S6N"], ["1870 census", FS + "1:1:MC3Q-24Z"], ["1880 census", FS + "1:1:M8G3-9P1"]]
-  },
-  nancy: {
-    first: "Nancy E.", last: "Gresham", kind: "spouse", sex: "f",
-    by: "about 1852", dy: "", born: "About 1852", died: "After February 1910",
-    place: null, spouses: ["john4"],
-    brief: "Second wife of John Toliver Harbin.",
+    records: [["1850 marriage", FS + "1:1:FWQ9-S6N"], ["1870 census", FS + "1:1:MC3Q-24Z"], ["1880 census", FS + "1:1:M8G3-9P1"], ["1860 census", FS + "1:1:MZMV-XNM"]] },
+  nancy: { first: "Nancy E.", last: "Gresham", kind: "spouse", sex: "f", by: "about 1852", dy: "", born: "About 1852", died: "After February 1910", place: null, spouses: ["john4"], brief: "Second wife of John Toliver Harbin.",
     facts: [
-      ["1882", "Married John Toliver Harbin in Gwinnett County on 31 December."],
-      ["1900", "Age 48, living at Chapel Hill in Douglas County with John and their children."],
-      ["1910", "Applied for a widow’s pension in February."]
+      ["1882","Married John Toliver Harbin in Gwinnett County on 31 December.","gwinnettga"],
+      ["1900","Age 48, living at Chapel Hill in Douglas County with John, his son John and six children aged 7 to 16. The census index reads their names as Mary, Lila, Richard, Sarah, Grover and Zedia.","douglasga"],
+      ["1910","Applied for a widow’s pension in February. J. R. Harbin was her witness."]
     ],
-    records: [["1882 marriage", FS + "1:1:FWQ9-ZYZ"], ["1900 census", FS + "1:1:M3NJ-Z45"]]
-  },
+    records: [["1882 marriage", FS + "1:1:FWQ9-ZYZ"], ["1900 census", FS + "1:1:M3NJ-Z45"]] },
   joel: {
     first: "Joel", last: "Johnson", kind: "line", sex: "m",
     by: "1803", dy: "1879", born: "5 September 1803, Oglethorpe County, Georgia", died: "28 August 1879, Gwinnett County, Georgia",
@@ -90,51 +70,38 @@ const PEOPLE = {
     facts: [["1873–79", "His son-in-law John Toliver Harbin hauled and did farm work for him. The estate paid John $29.85 for it in 1881."], ["1879", "Buried at Johnson Cemetery, Gwinnett County."]],
     records: [["FamilySearch page and sources", FS + "4:1:LDP7-QWN"]]
   },
-  richard: {
-    first: "Richard George", last: "Harbin", kind: "line", sex: "m",
-    by: "about 1807", dy: "1865", born: "About 1807, South Carolina", died: "November 1865, Powder Springs, Georgia",
-    place: "sc", father: "john6",
-    brief: "Born in South Carolina, raised six sons in Georgia.",
+  richard: { first: "Richard George", last: "Harbin", kind: "line", sex: "m", by: "about 1807", dy: "1865", born: "About 1807, South Carolina", died: "November 1865, Powder Springs, Georgia", place: "sc", father: "john6", brief: "Born in South Carolina, raised six sons in Georgia.",
     facts: [
-      ["1850", "Living in Gwinnett County with his sons and daughters."],
-      ["1865", "Died at Powder Springs, Cobb County, in November."]
+      ["1850","Living in Gwinnett County with his sons and daughters, next door to John S. Harbin.","gwinnettga"],
+      ["1865","Died at Powder Springs, Cobb County, in November.","powderspringsga"]
     ],
-    records: [["1850 census", FS + "1:1:MZY5-3K9"]]
-  },
-  john6: {
-    first: "John S.", last: "Harbin", kind: "line", sex: "m",
-    by: "1782", dy: "1869", born: "1782, Camden, South Carolina", died: "1869, Gwinnett County, Georgia",
-    place: "sc", father: "nathaniel",
-    brief: "Born in South Carolina, died in Gwinnett County, Georgia.", facts: [], records: []
-  },
-  nathaniel: {
-    first: "Nathaniel", last: "Harbin", kind: "line", sex: "m",
-    by: "1740", dy: "1837", born: "1740, Prince George’s County, Maryland", died: "1837, Habersham County, Georgia",
-    place: "md", father: "john8",
-    brief: "Born in Maryland, died in Georgia.",
-    intro: "In Nathaniel’s lifetime the family moved from Maryland to the Pendleton District of South Carolina in the 1790s, and on to north Georgia in the 1820s and 1830s.",
-    facts: [], records: []
-  },
+    records: [["1850 census", FS + "1:1:MZY5-3K9"]] },
+  john6: { first: "John S.", last: "Harbin", kind: "line", sex: "m", by: "1782", dy: "1869", born: "1782, Camden, South Carolina", died: "1869, Gwinnett County, Georgia", place: "sc", father: "nathaniel", brief: "Born in South Carolina, died in Gwinnett County, Georgia.",
+    facts: [
+      ["1850","Age 68, in Gwinnett County, Georgia, next door to Richard George. The census says he was born in South Carolina.","gwinnettga"],
+      ["1860","Still in Gwinnett County.","gwinnettga"]
+    ],
+    records: [["1850 census", FS + "1:1:MZY5-3KH"], ["1860 census", FS + "1:1:MZMV-3K5"]] },
+  nathaniel: { first: "Nathaniel", last: "Harbin", kind: "line", sex: "m", by: "1740", dy: "1837", born: "1740, Prince George’s County, Maryland", died: "1837, Habersham County, Georgia", place: "md", father: "john8", brief: "Born in Maryland, died in Georgia.", intro: "Nathaniel was living in the Pendleton District of South Carolina by 1798. The family moved on to north Georgia in the 1820s and 1830s.",
+    facts: [
+      ["1798","Bought land in the Pendleton District of South Carolina from Isaac Lynch in June, for £80.","pendletonsc"]
+    ],
+    records: [["1798 deed", FS + "3:1:3Q9M-CS73-MS2Q-R"]] },
   john8: {
     first: "John", last: "Harbin Sr.", kind: "line", sex: "m",
     by: "1711", dy: "1795", born: "1711, Prince George’s County, Maryland", died: "1795, Charles County, Maryland",
     place: "md", father: "william",
     brief: "Lived and died in colonial and early American Maryland.", facts: [], records: []
   },
-  william: {
-    first: "William", last: "Harbin", kind: "line", sex: "m",
-    by: "", dy: "1733", born: "Not known", died: "1733, Prince George’s County, Maryland",
-    place: null, spouses: ["mary9"],
-    brief: "The earliest Harbin we can document, in Maryland by 1709.",
-    intro: "William is the earliest Harbin the records can prove on this line.",
+  william: { first: "William", last: "Harbin", kind: "line", sex: "m", by: "", dy: "1733", born: "Not known", died: "1733, Prince George’s County, Maryland", place: null, spouses: ["mary9"], brief: "The earliest Harbin we can document, in Maryland by 1709.", intro: "William is the earliest Harbin the records can prove on this line.",
     facts: [
-      ["1709", "Witnessed a will in Prince George’s County, Maryland. This is his first appearance in any record we have."],
-      ["1711–27", "His children were baptized in Prince George’s Parish."],
-      ["1717", "Bought 300 acres called “Gleaning” for £45 on 9 December. His will places it on Goose Creek, later called Tiber Creek, in what became Washington, D.C."],
-      ["1733", "His will named six sons and three daughters, with his second wife, Mary, as executrix."]
+      ["1709","Witnessed a will in Prince George’s County, Maryland. This is his first appearance in any record we have.","princegeorgesmd"],
+      ["1711–27","His children were baptized in Prince George’s Parish.","princegeorgesmd"],
+      ["1717","Bought 300 acres called “Gleaning” for £45 on 9 December, from the estate of Thomas Fletchall. His will places it on Goose Creek, later called Tiber Creek, in what became Washington, D.C.","tiber"],
+      ["1726–27","Chosen church warden and vestryman at Rock Creek Church, according to a family history."],
+      ["1733","His will named six sons and three daughters, with his second wife, Mary, as executrix.","princegeorgesmd"]
     ],
-    records: [["Purchase of Gleaning, abstract", "https://www.colonial-settlers-md-va.us/getperson.php?personID=I8248&tree=Tree1&sitever=standard"], ["Will, abstract", "https://www.colonial-settlers-md-va.us/getperson.php?personID=I15235&tree=tree1&sitever=mobile"]]
-  },
+    records: [["Purchase of Gleaning, abstract", "https://www.colonial-settlers-md-va.us/getperson.php?personID=I8248&tree=Tree1&sitever=standard"], ["Will, abstract", "https://www.colonial-settlers-md-va.us/getperson.php?personID=I15235&tree=tree1&sitever=mobile"]] },
   mary9: {
     first: "Mary", last: "", kind: "spouse", sex: "f", by: "", dy: "", born: "Not known", died: "Not known",
     place: null, spouses: ["william"],
@@ -142,12 +109,40 @@ const PEOPLE = {
     facts: [["1733", "Named as executrix in William’s will."]], records: []
   },
 
-  wben: { first: "William Benjamin", last: "Harbin", kind: "sib", sex: "m", by: "1837", dy: "", born: "1837", died: "Not known", place: null, father: "richard", brief: "Brother of John Toliver.", facts: [["1860–61", "Borrowed money jointly with his brother John Toliver and their brother-in-law John C. Crowe."]], records: [] },
-  wiley: { first: "Wiley Bridges", last: "Harbin", kind: "sib", sex: "m", by: "1838", dy: "", born: "1838", died: "Not known", place: null, father: "richard", brief: "Brother of John Toliver.", facts: [["1870", "Living in Floyd County, Georgia."]], records: [] },
-  jrich: { first: "James Richard", last: "Harbin", kind: "sib", sex: "m", by: "1842", dy: "", born: "1842", died: "Not known", place: null, father: "richard", brief: "Brother of John Toliver.", facts: [], records: [] },
-  thomasf: { first: "Thomas F.", last: "Harbin", kind: "sib", sex: "m", by: "1845", dy: "", born: "1845", died: "Not known", place: null, father: "richard", brief: "Brother of John Toliver.", facts: [], records: [] },
-  berry: { first: "Berry Taylor", last: "Harbin", kind: "sib", sex: "m", by: "1847", dy: "", born: "1847", died: "Not known", place: null, father: "richard", brief: "Brother of John Toliver.", facts: [], records: [] },
-
+  wben: { first: "William Benjamin", last: "Harbin", kind: "sib", sex: "m", by: "1837", dy: "", born: "1837, Georgia", died: "Not known", place: "ga", father: "richard", brief: "John Toliver’s brother. A sergeant in the 35th Georgia Infantry.", intro: "William and two of his brothers, Wiley and James, served in the Confederate army in Company F, 35th Georgia Infantry. The army records match him by name, age and home county, though none names his parents.",
+    facts: [
+      ["1850","Age 13, at home in Gwinnett County with his parents, brothers and sisters.","gwinnettga"],
+      ["1860–61","Borrowed money jointly with his brother John Toliver and their brother-in-law John C. Crowe."],
+      ["Civil War","Joined Company F, 35th Georgia Infantry, as a private and rose to sergeant. The company was raised in Gwinnett County and the regiment fought in Virginia until the surrender at Appomattox."]
+    ],
+    records: [["1850 census", FS + "1:1:MZY5-3K9"], ["Army service index", FS + "1:1:F9XZ-447"]] },
+  wiley: { first: "Wiley Bridges", last: "Harbin", kind: "sib", sex: "m", by: "1838", dy: "", born: "1838, Georgia", died: "Not known", place: "ga", father: "richard", brief: "John Toliver’s brother. Served in the 35th Georgia Infantry.", intro: "Wiley and two of his brothers, William and James, served in the Confederate army in Company F, 35th Georgia Infantry. The army records match him by name, age and home county, though none names his parents.",
+    facts: [
+      ["1850","Age 12, at home in Gwinnett County with his parents, brothers and sisters.","gwinnettga"],
+      ["Civil War","Served in Company F, 35th Georgia Infantry, a company raised in Gwinnett County."],
+      ["1870","Living in Floyd County, Georgia.","floydga"],
+      ["1895–98","A Wiley B. Harbin is on Georgia’s Confederate pension rolls in Walton County. A W. B. Harbin of Company F is on them in Gwinnett County, who could be Wiley or his brother William.","waltonga"]
+    ],
+    records: [["1850 census", FS + "1:1:MZY5-3K9"], ["Army service index", FS + "1:1:F9XZ-44Q"], ["Pension roll", FS + "1:1:73N9-X13Z"]] },
+  jrich: { first: "James Richard", last: "Harbin", kind: "sib", sex: "m", by: "1842", dy: "", born: "1842, Georgia", died: "Not known", place: "ga", father: "richard", brief: "John Toliver’s brother. Wounded at Mechanicsville in 1862.", intro: "James told his own war story in a sworn pension application in 1913. Two of his brothers, William and Wiley, served in the same company. The army records match him by name, age and home county, though none names his parents.",
+    facts: [
+      ["1850","Age 9, at home in Gwinnett County with his parents, brothers and sisters.","gwinnettga"],
+      ["1861","Enlisted at Lawrenceville on 1 August as a private in Company F, 35th Georgia Infantry.","lawrencevillega"],
+      ["1862","Wounded at Mechanicsville, Virginia, in June.","mechanicsvilleva"],
+      ["1865","Discharged on 9 April, the day Lee surrendered at Appomattox."],
+      ["1913","Applied for a Confederate pension in Alabama at 72. He was living at Piedmont, Calhoun County. A comrade from the 35th Georgia vouched for him.","piedmontal"]
+    ],
+    records: [["1850 census", FS + "1:1:MZY5-3K9"], ["Army service index", FS + "1:1:FS7P-X49"], ["1913 pension application", FS + "1:1:WWPB-9LN2"]] },
+  thomasf: { first: "Thomas F.", last: "Harbin", kind: "sib", sex: "m", by: "1845", dy: "", born: "1845, Georgia", died: "Not known", place: "ga", father: "richard", brief: "Brother of John Toliver.",
+    facts: [
+      ["1850","Age 6, at home in Gwinnett County with his parents, brothers and sisters.","gwinnettga"]
+    ],
+    records: [["1850 census", FS + "1:1:MZY5-3K9"]] },
+  berry: { first: "Berry Taylor", last: "Harbin", kind: "sib", sex: "m", by: "1847", dy: "", born: "1847, Georgia", died: "Not known", place: "ga", father: "richard", brief: "Brother of John Toliver.",
+    facts: [
+      ["1850","Age 3, at home in Gwinnett County with his parents, brothers and sisters.","gwinnettga"]
+    ],
+    records: [["1850 census", FS + "1:1:MZY5-3K9"]] },
   cwilliam: { first: "William", last: "Harbin", kind: "sib", sex: "m", by: "about 1853", dy: "", born: "About 1853", died: "Not known", place: null, father: "john4", mother: "maryann", brief: "Brother of Charles Barry.", facts: [["1870", "Working as a farm laborer at 17."]], records: [["1870 census", FS + "1:1:MC3Q-24Z"]] },
   amanda: { first: "Amanda", last: "Harbin", kind: "sib", sex: "f", by: "about 1856", dy: "", born: "About 1856", died: "Not known", place: null, father: "john4", mother: "maryann", brief: "Sister of Charles Barry.", facts: [["1870", "Age 14, at home in Gwinnett County."]], records: [["1870 census", FS + "1:1:MC3Q-24Z"]] },
   ann: { first: "Ann", last: "Harbin", kind: "sib", sex: "f", by: "about 1858", dy: "", born: "About 1858", died: "Not known", place: null, father: "john4", mother: "maryann", brief: "Sister of Charles Barry.", facts: [["1870", "Age 12, at home in Gwinnett County."]], records: [["1870 census", FS + "1:1:MC3Q-24Z"]] },
@@ -156,50 +151,36 @@ const PEOPLE = {
   minerva: { first: "Minerva", last: "Harbin", kind: "sib", sex: "f", by: "about 1869", dy: "", born: "About 1869", died: "Not known", place: null, father: "john4", mother: "maryann", brief: "Sister of Charles Barry.", facts: [["1870", "Age 1, at home in Gwinnett County."], ["1880", "Age 10, still at home."]], records: [["1870 census", FS + "1:1:MC3Q-24Z"], ["1880 census", FS + "1:1:M8G3-9P1"]] },
   johnr: { first: "John R.", last: "Harbin", kind: "sib", sex: "m", by: "about 1874", dy: "", born: "About 1874", died: "Not known", place: null, father: "john4", mother: "maryann", brief: "Brother of Charles Barry.", facts: [["1880", "Age 6, at home in Gwinnett County."]], records: [["1880 census", FS + "1:1:M8G3-9P1"]] },
 
-  annie: {
-    first: "Annie Mae", last: "Gossett", kind: "line", sex: "f",
-    by: "1894", dy: "1975", born: "8 October 1894, Georgia", died: "16 December 1975, Atlanta, Georgia",
-    place: "ga", father: "jamesf", mother: "mollie", spouses: ["curtis"],
-    brief: "Joins the Gossett and Harbin families.",
-    intro: "Annie Mae was the eldest child of James Franklin and Mollie Gossett. Her marriage to Curtis Harbin joined the two families.",
-    facts: [], records: []
-  },
-  jamesf: {
-    first: "James Franklin", last: "Gossett", kind: "line", sex: "m",
-    by: "1864", dy: "1939", born: "13 September 1864, Georgia", died: "6 January 1939, Atlanta, Georgia",
-    place: "ga", father: "jamesh", mother: "sarah", spouses: ["mollie"],
-    brief: "Salesman and repairman in Atlanta.",
-    intro: "James’s own death certificate gives his parents as “don’t know.” Census and Social Security records supplied their names in December 2026.",
+  annie: { first: "Annie Mae", last: "Gossett", kind: "line", sex: "f", by: "1894", dy: "1975", born: "8 October 1894, Georgia", died: "16 December 1975, Atlanta, Georgia", place: "ga", father: "jamesf", mother: "mollie", spouses: ["curtis"], brief: "Joins the Gossett and Harbin families.", intro: "Annie Mae was the eldest child of James Franklin and Mollie Gossett. Her marriage to Curtis Harbin joined the two families.",
     facts: [
-      ["1870", "Living in Jeffersonville, Indiana, with his parents and two sisters."],
-      ["1880", "Back in Atlanta and at school, age 15."],
-      ["1893", "Married Mary Jane “Mollie” Wilson in Fulton County."],
-      ["1910", "Living in Kirkwood, DeKalb County. By 1920 the family was in Atlanta."],
-      ["1939", "Died at 74. He had worked as a salesman and repairman and lived at 243 Wellington Street, Atlanta. He was buried at East View Cemetery."]
+      ["1916","Married Curtis Clifford Harbin in Fulton County on 18 September.","fultonga"]
     ],
-    records: [["1870 census", FS + "1:1:MXX7-5GL"], ["1880 census", FS + "1:1:M8L1-824"], ["1893 marriage", FS + "1:1:KXVD-LZ4"], ["1939 death certificate", FS + "3:1:939F-9M3Z-KW"]]
-  },
-  mollie: {
-    first: "Mary Jane “Mollie”", last: "Wilson", kind: "line", sex: "f",
-    by: "1874", dy: "1938", born: "1874, Elberton, Georgia", died: "1938",
-    place: "ga", father: "wilson", mother: "gurganus", spouses: ["jamesf"],
-    brief: "Mother of eight children.",
-    facts: [["1893", "Married James Franklin Gossett in Fulton County."]],
-    records: [["1893 marriage", FS + "1:1:KXVD-LZ4"]]
-  },
-  jamesh: {
-    first: "James H.", last: "Gossett", kind: "line", sex: "m",
-    by: "about 1843", dy: "1880–1900", born: "About 1843, South Carolina", died: "Between 1880 and 1900",
-    place: "sc", spouses: ["sarah"],
-    brief: "A butcher in Atlanta, born in South Carolina.",
+    records: [] },
+  jamesf: { first: "James Franklin", last: "Gossett", kind: "line", sex: "m", by: "1864", dy: "1939", born: "13 September 1864, Georgia", died: "6 January 1939, Atlanta, Georgia", place: "ga", father: "jamesh", mother: "sarah", spouses: ["mollie"], brief: "Salesman and repairman in Atlanta.", intro: "James’s own death certificate gives his parents as “don’t know.” Census and Social Security records supplied their names in December 2026.",
     facts: [
-      ["1863", "Married Sarah Tidwell in Fulton County, Georgia, on 31 December."],
-      ["1870", "Living in Jeffersonville, Indiana, across the Ohio River from Louisville. The family had moved north around 1868 or 1869."],
-      ["1880", "Back in Atlanta, working as a butcher, with six children at home. The census says both his parents were born in South Carolina."],
-      ["1900", "Sarah is listed as a widow, so he had died by then."]
+      ["1870","Living in Jeffersonville, Indiana, with his parents and two sisters.","jeffersonvillein"],
+      ["1880","Back in Atlanta and at school, age 15.","atlantaga"],
+      ["1893","Married Mary Jane “Mollie” Wilson in Fulton County.","fultonga"],
+      ["1900","Living in Fulton County.","fultonga"],
+      ["1910","Living in Kirkwood, DeKalb County. By 1920 the family was in Atlanta.","kirkwood"],
+      ["1939","Died at 74. He had worked as a salesman and repairman and lived at 243 Wellington Street, Atlanta. He was buried at East View Cemetery.","atlantaga"]
     ],
-    records: [["1863 marriage", FS + "1:1:FWD9-R4X"], ["1870 census", FS + "1:1:MXX7-5GL"], ["1880 census", FS + "1:1:M8L1-824"]]
-  },
+    records: [["1870 census", FS + "1:1:MXX7-5GL"], ["1880 census", FS + "1:1:M8L1-824"], ["1893 marriage", FS + "1:1:KXVD-LZ4"], ["1939 death certificate", FS + "3:1:939F-9M3Z-KW"]] },
+  mollie: { first: "Mary Jane “Mollie”", last: "Wilson", kind: "line", sex: "f", by: "1874", dy: "1938", born: "1874, Elberton, Georgia", died: "1938", place: "ga", father: "wilson", mother: "gurganus", spouses: ["jamesf"], brief: "Mother of eight children.",
+    facts: [
+      ["1893","Married James Franklin Gossett in Fulton County.","fultonga"],
+      ["1900","Living in Fulton County.","fultonga"],
+      ["1910","Living in Kirkwood, DeKalb County. By 1920 the family was in Atlanta.","kirkwood"]
+    ],
+    records: [["1893 marriage", FS + "1:1:KXVD-LZ4"]] },
+  jamesh: { first: "James H.", last: "Gossett", kind: "line", sex: "m", by: "about 1843", dy: "1880–1900", born: "About 1843, South Carolina", died: "Between 1880 and 1900", place: "sc", spouses: ["sarah"], brief: "A butcher in Atlanta, born in South Carolina.",
+    facts: [
+      ["1863","Married Sarah Tidwell in Fulton County, Georgia, on 31 December.","fultonga"],
+      ["1870","Living in Jeffersonville, Indiana, across the Ohio River from Louisville. The family had moved north around 1868 or 1869, and was back in Atlanta by about 1875.","jeffersonvillein"],
+      ["1880","Back in Atlanta, working as a butcher, with six children at home. The census says both his parents were born in South Carolina.","atlantaga"],
+      ["1900","Sarah is listed as a widow, so he had died by then."]
+    ],
+    records: [["1863 marriage", FS + "1:1:FWD9-R4X"], ["1870 census", FS + "1:1:MXX7-5GL"], ["1880 census", FS + "1:1:M8L1-824"]] },
   sarah: {
     first: "Sarah “Sallie”", last: "Tidwell", kind: "line", sex: "f",
     by: "about 1843", dy: "", born: "About 1843, Georgia", died: "After 1900",
@@ -213,7 +194,13 @@ const PEOPLE = {
     records: [["1863 marriage", FS + "1:1:FWD9-R4X"], ["1896 Atlanta census", FS + "1:1:QL3Q-6YGC"], ["1900 census", FS + "1:1:M3N5-K7J"], ["Edward’s Social Security application", FS + "1:1:6KSY-WYN6"]]
   },
 
-  laura: { first: "Laura", last: "Gossett Waits", kind: "sib", sex: "f", by: "about 1866", dy: "1951", born: "About 1866", died: "1951", place: null, father: "jamesh", mother: "sarah", brief: "Sister of James Franklin.", facts: [["1900", "Living in Atlanta with her widowed mother. She later became Mrs. Waits."]], records: [["Grave", FS + "1:1:73P8-LLN2"]] },
+  laura: { first: "Laura", last: "Gossett Waits", kind: "sib", sex: "f", by: "about 1866", dy: "1951", born: "About 1866", died: "1951", place: null, father: "jamesh", mother: "sarah", brief: "Sister of James Franklin.",
+    facts: [
+      ["1870","Age 3, living in Jeffersonville, Indiana.","jeffersonvillein"],
+      ["1880","Age 14, living in Atlanta with her parents.","atlantaga"],
+      ["1900","Living in Atlanta with her widowed mother. She later became Mrs. Waits.","atlantaga"]
+    ],
+    records: [["1870 census", FS + "1:1:MXX7-5GL"], ["1880 census", FS + "1:1:M8L1-824"], ["Grave", FS + "1:1:73P8-LLN2"]] },
   lillie: { first: "Lillie", last: "Gossett", kind: "sib", sex: "f", by: "about 1869", dy: "", born: "About 1869, Indiana", died: "Not known", place: "in", father: "jamesh", mother: "sarah", brief: "Born while the family lived in Indiana.", facts: [["1870", "Nine months old in Jeffersonville, Indiana."], ["1880", "Living in Atlanta with her parents."]], records: [["1870 census", FS + "1:1:MXX7-5GL"], ["1880 census", FS + "1:1:M8L1-824"]] },
   fanny: { first: "Fanny", last: "Gossett", kind: "sib", sex: "f", by: "about 1875", dy: "", born: "About 1875", died: "Not known", place: null, father: "jamesh", mother: "sarah", brief: "Sister of James Franklin.", facts: [["1880", "Age 5, living in Atlanta."]], records: [["1880 census", FS + "1:1:M8L1-824"]] },
   edward: { first: "Edward D.", last: "Gossett", kind: "sib", sex: "m", by: "about 1877", dy: "", born: "About 1877 to 1880, Atlanta, Georgia", died: "Not known", place: "ga", father: "jamesh", mother: "sarah", brief: "His Social Security form named the family’s parents.", facts: [["1880", "Called Eddie, age 3, in the Atlanta census."], ["1939", "His Social Security application gave his birth as 1 September 1880 and named his parents as James Gossett and Sarah Tidwell."]], records: [["1880 census", FS + "1:1:M8L1-824"], ["Social Security application", FS + "1:1:6KSY-WYN6"]] },
@@ -237,7 +224,19 @@ const PEOPLE = {
   maryv: {first: "Mary Vivian", last: "Harbin", kind: "sib", sex: "f", by: "1924", dy: "2020", born: "1924", died: "2020", place: null, brief: "Marion’s sister.", facts: [], records: [["FamilySearch page and sources", FS + "4:1:GV1F-RBL"]], tree: "Mary Vivian", father: "curtis", mother: "annie"},
   travis: {first: "Travis Malcolm", last: "Harbin", kind: "sib", sex: "m", by: "1926", dy: "1998", born: "1926", died: "1998", place: null, brief: "Marion’s brother.", facts: [], records: [["FamilySearch page and sources", FS + "4:1:GCJD-SGR"]], tree: "Travis", father: "curtis", mother: "annie"},
   marylou: {first: "Mary Lou", last: "Thomas", kind: "line", sex: "f", by: "1876", dy: "1941", born: "6 April 1876, Georgia", died: "29 December 1941, Atlanta, Georgia", place: "ga", brief: "Lived in East Point and Atlanta.", facts: [["1880", "At home in Douglas County, Georgia."], ["1891", "Married Charles Harbin in Douglas County on 23 August."], ["1910", "Living in East Point, and in Atlanta by 1920."], ["1941", "Died in Atlanta and was buried in East Atlanta."]], records: [["FamilySearch page and sources", FS + "4:1:GZ9W-FYQ"]], father: "henderson", mother: "riley", spouses: ["charles"]},
-  henderson: {first: "Henderson", last: "Thomas", kind: "line", sex: "m", by: "1840", dy: "1932", born: "10 March 1840, Campbell County, Georgia", died: "24 July 1932, Douglasville, Georgia", place: "ga", brief: "Lived to 92 in the country west of Atlanta.", facts: [["1860", "Married Sarah Emeline Riley in Campbell County on 15 April."], ["1861", "Enlisted at Campbellton on 12 August in Company E, 35th Georgia Infantry, the same company as his father-in-law, Andy Riley."], ["1862", "Treated in Richmond for a gunshot wound to the hand, then given a furlough to Atlanta in July."], ["1863", "Became a second lieutenant on 5 March."], ["1864", "Dismissed by court-martial on 2 July. He enlisted again as a private at Petersburg, Virginia, on 17 July, deserted on 29 July, and was brought back to the regiment on 17 October. A military court took six months of his pay."], ["1865", "Surrendered with Lee’s army at Appomattox on 9 April."], ["1870", "Living in Campbell County."], ["1910", "Living at Chestnut Log, Douglas County."], ["1932", "Died in Douglasville at 92."]], records: [["FamilySearch page and sources", FS + "4:1:G931-JB6"], ["Army service record (National Archives)", "https://catalog.archives.gov/id/76430676"]], father: "jthomas", mother: "helms", spouses: ["riley"]},
+  henderson: { first: "Henderson", last: "Thomas", kind: "line", sex: "m", by: "1840", dy: "1932", born: "10 March 1840, Campbell County, Georgia", died: "24 July 1932, Douglasville, Georgia", place: "ga", brief: "Lived to 92 in the country west of Atlanta.", father: "jthomas", mother: "helms", spouses: ["riley"],
+    facts: [
+      ["1860","Married Sarah Emeline Riley in Campbell County on 15 April.","campbellga"],
+      ["1861","Enlisted at Campbellton on 12 August, at 21, in Company E, 35th Georgia Infantry. His father-in-law, Andy Riley, and brother-in-law, Edward Riley, joined the same day. By October he was sick and in a Richmond hospital.","campbellton"],
+      ["1862","Admitted to Chimborazo Hospital in Richmond on 30 June with a gunshot wound to the hand. After a short stay in the hospital at Danville he was furloughed to Atlanta in July. He was back with the regiment by the fall.","richmondva"],
+      ["1863","Became a second lieutenant on 5 March. By 1864 he was paid $80 a month."],
+      ["1864","Dismissed by court-martial on 2 July. His file gives no reason. He enlisted again as a private at Petersburg, Virginia, on 17 July, deserted on 29 July, and was brought back to the regiment on 17 October. A military court took six months of his pay.","petersburgva"],
+      ["1865","Surrendered with Lee’s army at Appomattox on 9 April and was paroled.","appomattoxva"],
+      ["1870","Living in Campbell County.","campbellga"],
+      ["1910","Living at Chestnut Log, Douglas County.","douglasga"],
+      ["1932","Died in Douglasville at 92.","douglasvillega"]
+    ],
+    records: [["FamilySearch page and sources", FS + "4:1:G931-JB6"], ["Army service record (National Archives)", "https://catalog.archives.gov/id/76430676"], ["Company E roster (RootsWeb)", "https://freepages.rootsweb.com/~oddballz/genealogy/civilwar/thomas/35thgeorgia/comp_e.html"]] },
   riley: {first: "Sarah Emeline", last: "Riley", kind: "line", sex: "f", by: "1845", dy: "1910", born: "20 July 1845, Franklin County, Georgia", died: "4 February 1910, Douglas County, Georgia", place: "ga", brief: "Born in northeast Georgia, settled in Douglas County.", facts: [["1850", "Living in Franklin County."], ["1860", "Married Henderson Thomas in Campbell County on 15 April."], ["1910", "Died in Douglas County. She is buried at Mount Carmel Primitive Baptist Church, Douglasville."]], records: [["FamilySearch page and sources", FS + "4:1:M358-GFV"]], father: "wriley", mother: "chandler", spouses: ["henderson"]},
   wilson: {first: "John Moses", last: "Wilson", kind: "line", sex: "m", by: "1834", dy: "", born: "1834, Georgia", died: "Not known", place: "ga", brief: "Lived in Atlanta, then Bolton.", facts: [["1856", "Married Mary Gurganus in Georgia on 10 January."], ["1860", "Living in Atlanta’s 3rd Ward."], ["1870", "Living at Bolton, Fulton County."]], records: [["FamilySearch page and sources", FS + "4:1:KHF3-FCX"]], father: "jhwilson", mother: "harrington", spouses: ["gurganus"]},
   gurganus: {first: "Mary", last: "Gurganus", kind: "line", sex: "f", by: "1837", dy: "1911", born: "January 1837, Georgia", died: "26 May 1911, Atlanta, Georgia", place: "ga", brief: "Mollie’s mother, buried at Forest Park.", facts: [["1856", "Married John Moses Wilson on 10 January."], ["1880", "Living in Clayton County, Georgia."], ["1900", "Living in Atlanta."], ["1911", "Died in Atlanta. She is buried at Old Elam Primitive Baptist Church Cemetery, Forest Park."]], records: [["FamilySearch page and sources", FS + "4:1:GNTL-S6P"]], father: "wgurganus", mother: "templeton", spouses: ["wilson"]},
@@ -274,8 +273,24 @@ const PEOPLE = {
   mcconnell: {first: "Nancy Ellafair", last: "McConnell", kind: "line", sex: "f", by: "1859", dy: "", born: "1859, Georgia", died: "Not known", place: "ga", brief: "Emily’s mother.", facts: [["1860", "A baby in Wilkinson County, Georgia."], ["1870", "Living in Valdosta."], ["1881", "Married Barton Eunice in Lowndes County on 16 October."], ["1930", "Living in Cook County, Georgia."]], records: [["FamilySearch page and sources", FS + "4:1:LRMT-H4Z"]], father: "jmcconnell", mother: "nbrown", spouses: ["barton"]},
   jthomas: {first: "John", last: "Thomas", kind: "line", sex: "m", by: "1817", dy: "1909", born: "4 August 1817, Anson County, North Carolina", died: "4 February 1909, Campbell County, Georgia", place: "nc", brief: "Came from North Carolina to Campbell County, Georgia.", facts: [["1850", "Living in Campbell County, and still there in 1860."], ["1870", "Living at Campbellton."], ["1909", "Died in Campbell County at 91."]], records: [["FamilySearch page and sources", FS + "4:1:LKGB-51B"]], spouses: ["helms"]},
   helms: {first: "Susannah", last: "Helms", kind: "line", sex: "f", by: "1814", dy: "", born: "1814, North Carolina", died: "Not known", place: "nc", brief: "Henderson’s mother, born in North Carolina.", facts: [["1850", "Living in Campbell County, Georgia."], ["1870", "Living at Campbellton."]], records: [["FamilySearch page and sources", FS + "4:1:LKGB-RCZ"]], spouses: ["jthomas"]},
-  wriley: {first: "William Andrew “Andy”", last: "Riley", kind: "line", sex: "m", by: "1811", dy: "1862", born: "1811, Franklin County, Georgia", died: "26 or 28 June 1862, near Richmond, Virginia", place: "ga", brief: "Died in the fighting near Richmond in the Civil War.", facts: [["1860", "Living in Campbell County, Georgia."], ["1861", "Enlisted at Campbellton on 12 August as a private in Company E, 35th Georgia Infantry. His age was given as 48."], ["1862", "Sick in hospital at Dumfries, Virginia, that winter, then on furlough in the spring."], ["1862", "His company’s roll says he was killed in battle in front of Richmond on 26 June. A Richmond hospital register records his death on 28 June."]], records: [["FamilySearch page and sources", FS + "4:1:L7NF-JZF"], ["Army service record (National Archives), filed as William S. Riley", "https://catalog.archives.gov/id/76427035"]], tree: "William Andrew", spouses: ["chandler"]},
-  chandler: {first: "Lucinda Minerva", last: "Chandler", kind: "line", sex: "f", by: "about 1815", dy: "", born: "About 1815, Franklin County, Georgia", died: "Not known", place: "ga", brief: "Sarah Emeline’s mother.", facts: [["1850", "Living in Franklin County, Georgia."], ["1860", "Living in Campbell County."]], records: [["FamilySearch page and sources", FS + "4:1:LZ81-F3Z"]], spouses: ["wriley"]},
+  wriley: { first: "William Andrew “Andy”", last: "Riley", kind: "line", sex: "m", by: "1811", dy: "1862", born: "1811, Franklin County, Georgia", died: "26 or 28 June 1862, near Richmond, Virginia", place: "ga", brief: "Died in the fighting near Richmond in the Civil War.", tree: "William Andrew", spouses: ["chandler"],
+    facts: [
+      ["1832","Married Lucinda Minerva Chandler in Franklin County, Georgia, on 1 March.","franklinga"],
+      ["1840","Living in Franklin County.","franklinga"],
+      ["1860","Living in Campbell County, Georgia.","campbellga"],
+      ["1861","Enlisted at Campbellton on 12 August as a private in Company E, 35th Georgia Infantry. His age was given as 48. His son Edward and son-in-law Henderson Thomas joined the same day.","campbellton"],
+      ["1862","Sick in hospital at Dumfries, Virginia, in January and February, and at Richmond in March. He was then on furlough.","dumfriesva"],
+      ["1862","His company’s roll says he was killed in battle in front of Richmond on 26 June. A published roster names the battle as Mechanicsville. A hospital register records his death on 28 June at St. Charles Hospital, Richmond. Where he is buried is not known.","richmondva"]
+    ],
+    records: [["FamilySearch page and sources", FS + "4:1:L7NF-JZF"], ["Army service record (National Archives), filed as William S. Riley", "https://catalog.archives.gov/id/76427035"], ["Company E roster (RootsWeb)", "https://freepages.rootsweb.com/~oddballz/genealogy/civilwar/thomas/35thgeorgia/comp_e.html"], ["Riley family page (Chandler Family Association)", "https://www.chandlerfamilyassociation.org/genealogy/chapter7a/lewischandler/d1.htm"]] },
+  chandler: { first: "Lucinda Minerva", last: "Chandler", kind: "line", sex: "f", by: "about 1815", dy: "1880", born: "About 1815, Franklin County, Georgia", died: "Probably August 1880, Fairburn, Georgia", place: "ga", brief: "Sarah Emeline’s mother.", spouses: ["wriley"],
+    facts: [
+      ["1832","Married Andy Riley in Franklin County on 1 March.","franklinga"],
+      ["1850","Living in Franklin County, Georgia.","franklinga"],
+      ["1860","Living in Campbell County.","campbellga"],
+      ["1880","Died in August at Fairburn and was buried at Bethlehem Baptist Church, according to the Chandler Family Association.","fairburnga"]
+    ],
+    records: [["FamilySearch page and sources", FS + "4:1:LZ81-F3Z"], ["Riley family page (Chandler Family Association)", "https://www.chandlerfamilyassociation.org/genealogy/chapter7a/lewischandler/d1.htm"]] },
   jhwilson: {first: "James H.", last: "Wilson", kind: "line", sex: "m", by: "1795", dy: "", born: "1795, Sumter County, South Carolina", died: "Not known", place: "sc", brief: "Moved from South Carolina to Georgia.", facts: [["1850", "Living in Cherokee County, Georgia."], ["1860", "Living in Atlanta’s 3rd Ward."]], records: [["FamilySearch page and sources", FS + "4:1:G3LJ-P2H"]], spouses: ["harrington"]},
   harrington: {first: "Elizabeth F.", last: "Harrington", kind: "line", sex: "f", by: "1802", dy: "", born: "1802, South Carolina", died: "Not known", place: "sc", brief: "John Moses Wilson’s mother.", facts: [["1850", "Living in Cherokee County, Georgia."], ["1860", "Living in Atlanta’s 3rd Ward."]], records: [["FamilySearch page and sources", FS + "4:1:K8WK-D84"]], spouses: ["jhwilson"]},
   wgurganus: {first: "William J.", last: "Gurganus", kind: "line", sex: "m", by: "", dy: "", born: "Not known", died: "Not known", place: null, brief: "Mary’s father.", facts: [], records: [["FamilySearch page and sources", FS + "4:1:LYVP-TM9"]], spouses: ["templeton"]},
@@ -293,5 +308,29 @@ const PEOPLE = {
   esmith: {first: "Emaline Emily Ann", last: "Smith", kind: "line", sex: "f", by: "1836", dy: "", born: "1836, South Carolina", died: "Not known", place: "sc", brief: "Barton’s mother, born in South Carolina.", facts: [], records: [["FamilySearch page and sources", FS + "4:1:G816-L57"]], tree: "Emaline Emily", spouses: ["aeunice"]},
   jmcconnell: {first: "John E.", last: "McConnell Jr.", kind: "line", sex: "m", by: "1831", dy: "", born: "1831, Wilkinson County, Georgia", died: "Not known", place: "ga", brief: "Lived in Wilkinson County, Georgia.", facts: [["1850", "Living in Wilkinson County, and still there in 1860."]], records: [["FamilySearch page and sources", FS + "4:1:LTW9-S6G"]], spouses: ["nbrown"]},
   nbrown: {first: "Nancy", last: "Brown", kind: "line", sex: "f", by: "1826", dy: "", born: "1826, Wilkinson County, Georgia", died: "Not known", place: "ga", brief: "Nancy Ellafair’s mother.", facts: [["1860", "Living in Wilkinson County."], ["1870", "Living in Valdosta."], ["1880", "Living in Montgomery County, Georgia."]], records: [["FamilySearch page and sources", FS + "4:1:G777-3DJ"]], spouses: ["jmcconnell"]},
-  edriley: {first: "Edward Oliver", last: "Riley", kind: "sib", sex: "m", by: "1833", dy: "", born: "1833, Georgia", died: "Not known", place: "ga", brief: "Sarah Emeline’s brother. Served beside their father in the Civil War.", facts: [["1861", "Enlisted at Campbellton on 12 August, at 28, as a private in Company E, 35th Georgia Infantry. His father, Andy Riley, and brother-in-law, Henderson Thomas, joined the same day."], ["1863", "Treated in Richmond in May for a gunshot wound to the right hand. He spent much of the year in hospitals."], ["1864", "Captured in Virginia in May and held at Fort Delaware, a Union prison camp."], ["1865", "Released on 11 May after signing the oath of allegiance."]], records: [["Army service record (National Archives)", "https://catalog.archives.gov/id/76426999"], ["Children of Andy and Lucinda Riley (Chandler Family Association)", "https://www.chandlerfamilyassociation.org/genealogy/chapter7a/lewischandler/d1.htm"]], father: "wriley", mother: "chandler"}
+  edriley: { first: "Edward Oliver", last: "Riley", kind: "sib", sex: "m", by: "1833", dy: "", born: "1833, Georgia", died: "After 1865", place: "ga", brief: "Sarah Emeline’s brother. Served beside their father in the Civil War.", father: "wriley", mother: "chandler",
+    facts: [
+      ["1861","Enlisted at Campbellton on 12 August, at 28, as a private in Company E, 35th Georgia Infantry. His father, Andy Riley, and brother-in-law, Henderson Thomas, joined the same day.","campbellton"],
+      ["1862","With the regiment through the summer his father died. He was in a Richmond hospital from October to December.","richmondva"],
+      ["1863","Given a 30-day furlough that ended in March. In May he was treated in Richmond for a gunshot wound to the right hand, then moved to the hospital at Danville. He was back in Richmond hospitals with fever and nerve pain until November.","richmondva"],
+      ["1864","Captured in Virginia in May. His company’s rolls say it was at the Wilderness on the 5th. Prison records say the 12th. He was sent to Fort Delaware, a Union prison camp.","ftdelaware"],
+      ["1865","Released on 11 May after signing the oath of allegiance. The papers describe him as having a dark complexion, dark hair and blue eyes."]
+    ],
+    records: [["Army service record (National Archives)", "https://catalog.archives.gov/id/76426999"], ["Company E roster (RootsWeb)", "https://freepages.rootsweb.com/~oddballz/genealogy/civilwar/thomas/35thgeorgia/comp_e.html"], ["Riley family page (Chandler Family Association)", "https://www.chandlerfamilyassociation.org/genealogy/chapter7a/lewischandler/d1.htm"]] },
+  barney: { first: "Barney", last: "Riley", kind: "sib", sex: "m", by: "1835", dy: "1864", born: "1835", died: "1864", place: null, brief: "Sarah Emeline’s brother.", father: "wriley", mother: "chandler", intro: "Barney’s full first name is given as Barnett or Barnard. His death year comes from Find a Grave.",
+    facts: [],
+    records: [["Riley family page (Chandler Family Association)", "https://www.chandlerfamilyassociation.org/genealogy/chapter7a/lewischandler/d1.htm"]] },
+  martha: { first: "Martha Edna", last: "Riley Hammond", kind: "sib", sex: "f", by: "1837", dy: "1923", born: "8 August 1837", died: "30 October 1923, Campbell County, Georgia", place: null, brief: "Sarah Emeline’s sister.", father: "wriley", mother: "chandler",
+    facts: [
+      ["1923","Buried at Fairburn.","fairburnga"]
+    ],
+    records: [["Riley family page (Chandler Family Association)", "https://www.chandlerfamilyassociation.org/genealogy/chapter7a/lewischandler/d1.htm"]] },
+  marysusan: { first: "Mary Susan", last: "Riley", kind: "sib", sex: "f", by: "1839", dy: "", born: "February 1839", died: "After 1908", place: null, brief: "Sarah Emeline’s sister.", father: "wriley", mother: "chandler",
+    facts: [],
+    records: [["Riley family page (Chandler Family Association)", "https://www.chandlerfamilyassociation.org/genealogy/chapter7a/lewischandler/d1.htm"]] },
+  tip: { first: "Harrison T. “Tip”", tree: "Tip", last: "Riley", kind: "sib", sex: "m", by: "1841", dy: "1884", born: "1841", died: "30 June 1884, Bee Ridge, Florida", place: null, brief: "Sarah Emeline’s brother. Killed by vigilantes in Florida in 1884.", father: "wriley", mother: "chandler",
+    facts: [
+      ["1884","Killed on 30 June, on his way to the post office in what is now Sarasota, Florida. His killers belonged to a vigilante group that murdered the postmaster, Charles Abbe, that December.","beeridge"]
+    ],
+    records: [["Riley family page (Chandler Family Association)", "https://www.chandlerfamilyassociation.org/genealogy/chapter7a/lewischandler/d1.htm"], ["Sarasota Assassination Society (Wikipedia)", "https://en.wikipedia.org/wiki/Sarasota_Assassination_Society"], ["Find a Grave", "https://www.findagrave.com/memorial/89662378/harrison-t_-riley"]] }
 };

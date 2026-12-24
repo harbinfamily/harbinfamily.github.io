@@ -141,3 +141,73 @@ const STORIES = [
   ["1942", "2 Edgewood Avenue", "At 21, Marion Harbin was working for Walter R. Thomas at that address in Atlanta. He later owned Lane, Regal and Harbin Jewelers.", ["marion"], "atlantaga"],
   ["1951", "Pennsylvania meets Georgia", "Urbano Principe was born in Ridgway, Pennsylvania, and Dorothy Buckles in Columbus, Georgia. They married in Phenix City, Alabama, on 31 March.", ["urbano", "dorothy"], "phenixcityal"]
 ];
+
+/* The Civil War map. Each man's records in order: first month, last month, spot, what the record says, and "out" or "died" when his war ends.
+   An empty spot means the record names no place. "regiment" is not a real place: it holds men the rolls mark present without saying where. */
+const WAR_SPOTS = {
+  calhoun: ["Calhoun", 34.503, -84.951],
+  coast: ["Coast below Savannah", 31.88, -81.12],
+  atlanta: ["Atlanta", 33.749, -84.388],
+  lawrenceville: ["Lawrenceville", 33.956, -83.988],
+  campbellton: ["Campbellton", 33.65, -84.67],
+  mechanicsville: ["Mechanicsville", 37.609, -77.373],
+  richmond: ["Richmond", 37.554, -77.46],
+  dumfries: ["Dumfries", 38.568, -77.328],
+  danville: ["Danville", 36.586, -79.395],
+  wilderness: ["The Wilderness", 38.317, -77.73],
+  ftdelaware: ["Fort Delaware", 39.59, -75.567],
+  petersburg: ["Petersburg", 37.228, -77.402],
+  appomattox: ["Appomattox", 37.357, -78.825],
+  regiment: ["With the regiment, place not recorded", 38.05, -79.6]
+};
+const CAMPAIGN = {
+  john4: [
+    ["1862-07", "1862-07", "calhoun", "Conscripted at Calhoun, Georgia, and kept there as a post guard."],
+    ["1862-08", "1864-06", "calhoun", "Post guard at Calhoun, for about two years in all."],
+    ["1864-07", "1864-07", "coast", "About this time, sent to Maxwell’s Battery on the coast below Savannah. The exact date isn’t recorded."],
+    ["1865-04", "1865-04", "atlanta", "At home on sick furlough when the Confederacy surrendered. Paroled in Atlanta; the date isn’t recorded.", "out"]
+  ],
+  jrich: [
+    ["1861-08", "1861-08", "lawrenceville", "Enlisted at Lawrenceville on 1 August, in Company F."],
+    ["1862-06", "1862-06", "mechanicsville", "Wounded at Mechanicsville."],
+    ["1865-04", "1865-04", "", "Discharged on 9 April, the day Lee surrendered. His pension papers don’t say where.", "out"]
+  ],
+  wriley: [
+    ["1861-08", "1861-08", "campbellton", "Enlisted at Campbellton on 12 August, in Company E."],
+    ["1861-09", "1861-12", "regiment", "Present with his company."],
+    ["1862-01", "1862-02", "dumfries", "Sick in hospital at Dumfries."],
+    ["1862-03", "1862-03", "richmond", "Sick at Richmond, then on furlough."],
+    ["1862-04", "1862-04", "", "On furlough."],
+    ["1862-06", "1862-06", "richmond", "His company’s roll says he was killed in front of Richmond on the 26th. A hospital register says he died in Richmond on the 28th.", "died"]
+  ],
+  edriley: [
+    ["1861-08", "1861-08", "campbellton", "Enlisted at Campbellton on 12 August, in Company E."],
+    ["1861-11", "1861-12", "regiment", "Sick in camp."],
+    ["1862-01", "1862-08", "regiment", "Present with his company."],
+    ["1862-10", "1862-12", "richmond", "In a Richmond hospital from 1 October to 11 December."],
+    ["1863-02", "1863-03", "", "On a 30-day furlough that ended on 7 March."],
+    ["1863-05", "1863-05", "richmond", "Admitted to hospital in Richmond on the 6th with a gunshot wound to the right hand."],
+    ["1863-05", "1863-06", "danville", "Moved to the hospital at Danville on 18 May."],
+    ["1863-07", "1863-11", "richmond", "Back in Richmond hospitals from 4 July, with fever and then nerve pain. Furloughed for 30 days on 14 November."],
+    ["1864-05", "1864-05", "wilderness", "Captured. His company’s rolls say the 5th, at the Wilderness. Prison records say the 12th, at Mine Run or Spotsylvania."],
+    ["1864-05", "1865-04", "ftdelaware", "Held at Fort Delaware, a Union prison camp, from about 20 May 1864."],
+    ["1865-05", "1865-05", "ftdelaware", "Released from Fort Delaware on 11 May after signing the oath of allegiance.", "out"]
+  ],
+  henderson: [
+    ["1861-08", "1861-08", "campbellton", "Enlisted at Campbellton on 12 August, in Company E."],
+    ["1861-10", "1861-10", "richmond", "Sick, in Clay Street Hospital at Richmond."],
+    ["1862-06", "1862-06", "richmond", "Admitted to Chimborazo Hospital in Richmond on the 30th with a gunshot wound to the hand."],
+    ["1862-07", "1862-07", "danville", "At the Danville hospital from the 2nd to the 4th."],
+    ["1862-07", "1862-07", "richmond", "Back at Chimborazo."],
+    ["1862-07", "1862-08", "atlanta", "Furloughed to Atlanta on 14 July. His furlough pay ran to 20 August."],
+    ["1862-09", "1862-12", "regiment", "Present with his company."],
+    ["1863-03", "1863-03", "", "Became a second lieutenant on the 5th."],
+    ["1864-01", "1864-02", "", "Paid $80 a month as a second lieutenant."],
+    ["1864-07", "1864-07", "petersburg", "Dismissed by court-martial on the 2nd. Enlisted again as a private at Petersburg on the 17th. Deserted on the 29th."],
+    ["1864-08", "1864-09", "", "Away from the army. The records don’t say where."],
+    ["1864-10", "1864-10", "regiment", "Brought back to the regiment on the 17th."],
+    ["1864-11", "1864-12", "", "A military court took six months of his pay."],
+    ["1865-01", "1865-02", "regiment", "Present with his company."],
+    ["1865-04", "1865-04", "appomattox", "Surrendered with Lee’s army on the 9th and was paroled.", "out"]
+  ]
+};

@@ -232,13 +232,13 @@ function open(id) {
   const signin = p.records.some(r => r[1].includes("familysearch"));
   box.innerHTML = `${CLOSE}<div class="in">
     <div class="top">${face(id)}<div><h2 id="box-name">${esc(full(p))}</h2><p class="rel">${esc(REL[id] || p.brief)}</p></div></div>
-    <div class="acts"><button class="show" data-show="${id}">Show in tree</button>${EVENTS.some(e => e.id === id && e.spot) ? `<button class="show" data-map="${id}">Show on map</button>` : ""}${id === root ? "" : `<button class="show" data-root="${id}">Put ${esc(call(id))} at the center</button>`}</div>
+    <div class="acts"><button class="show" data-show="${id}">Show in tree</button>${EVENTS.some(e => e.id === id && e.spot) ? `<button class="show" data-map="${id}">Show on map</button>` : ""}${CAMPAIGN[id] ? `<button class="show" data-campaign="${id}">Follow through the war</button>` : ""}${id === root ? "" : `<button class="show" data-root="${id}">Put ${esc(call(id))} at the center</button>`}</div>
     <dl>${dates(p).map(d => `<dt>${d[0]}</dt><dd>${esc(d[1])}</dd>`).join("")}${WAR[id] ? `<dt>Civil War</dt><dd>${esc(WAR[id][1])} (Confederate)</dd>` : ""}</dl>
     ${p.intro || (REL[id] && !p.facts.length && !p.living) ? `<p>${esc(p.intro || p.brief)}</p>` : ""}
     ${p.facts.length ? `<h3>Life</h3><ol class="life">${p.facts.map(f => `<li><b>${f[0]}</b>${esc(f[1])}</li>`).join("")}</ol>` : ""}
     ${fam.length ? `<h3>Family</h3><dl class="fam">${fam.map(f => `<dt>${f[0]}</dt><dd>${f[1].map(link).join("")}</dd>`).join("")}</dl>` : ""}
     ${p.records.length ? `<h3>Records</h3><ul class="recs">${p.records.map(r => `<li><a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 13l6-6M8 7h5v5"/></svg></a></li>`).join("")}</ul>${signin ? `<p class="note">FamilySearch records need a free FamilySearch account to open.</p>` : ""}` : ""}</div>`;
-  panel(id); if (now === "places") only(id); else if (drawn()) reveal(id);
+  panel(id); if (now === "places") { if (month === null || !WAR[id]) only(id); } else if (drawn()) reveal(id);
   history.replaceState(null, "", "#" + id);
 }
 function shut() {
@@ -248,6 +248,7 @@ function shut() {
 }
 box.addEventListener("click", e => {
   const go = e.target.closest("[data-go]"), at = e.target.closest("[data-show]"), map = e.target.closest("[data-map]"), mid = e.target.closest("[data-root]");
+  const war = e.target.closest("[data-campaign]"); if (war) { shut(); if (now !== "places") show("places"); return enterWar(war.dataset.campaign); }
   if (go) open(go.dataset.go);
   else if (mid) { shut(); if (now === "places" || now === "timeline") show("fan"); setRoot(mid.dataset.root); }
   else if (map) { const id = map.dataset.map; if (small()) shut(); if (now !== "places") show("places"); only(id); }
@@ -292,17 +293,18 @@ const MOVES = []; // a person's next recorded place, when it is somewhere new
 Object.keys(P).forEach(id => { let last = null; EVENTS.forEach(e => { if (e.id !== id || !e.spot || e.kind === "After") return; if (last && last !== e.spot) MOVES.push({ id, a: last, b: e.spot, year: e.year }); last = e.spot; }); });
 const INK = { harbin: "#9a7a3e", milner: "#4f9457", principe: "#4b86a5", buckles: "#b26a68", lily: "#7a6aa5", root: "#666" };
 const AREAS = { us: () => Object.keys(SPOTS_AT).filter(s => !["Italy", "Florida"].includes(SPOTS_AT[s][1]) && !SPOTS_AT[s].unused), Georgia: () => Object.keys(SPOTS_AT).filter(s => SPOTS_AT[s][1] === "Georgia" && !SPOTS_AT[s].unused), Italy: () => ["troia", "molise"] };
-let year = LAST_YEAR, who = null, spotOpen = null, seen = null, anim = 0, playing = 0, groups = [], home = {};
+let month = null, year = LAST_YEAR, who = null, spotOpen = null, seen = null, anim = 0, playing = 0, groups = [], home = {};
 const live = e => e.year <= year && (!who || e.id === who), recent = e => year >= LAST_YEAR || e.year > year - 10;
 
 function area(list, glide) { // frame these places in the space the controls and panel leave free
   const xs = list.map(s => XY[s][0]), ys = list.map(s => XY[s][1]), s = small();
-  const l = s ? 40 : 70, r = innerWidth - (s ? 40 : (box.classList.contains("open") ? 540 : 70)), t = s ? 150 : 110, b = innerHeight - (s ? 200 : 130);
+  const l = s ? 40 : month !== null ? 410 : 70, r = innerWidth - (s ? 40 : (box.classList.contains("open") ? 540 : month !== null ? 210 : 70)), t = s ? 150 : 110, b = innerHeight - (s ? month !== null ? innerHeight * .3 + 190 : 200 : 130);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   k = Math.min(70, (r - l) / Math.max(x1 - x0, .1), (b - t) / Math.max(y1 - y0, .1)); if (list.length < 3) k = Math.min(k, 34);
   x = (l + r) / 2 - (x0 + x1) / 2 * k; y = (t + b) / 2 - (y0 + y1) / 2 * k; drawMap(glide);
 }
 function only(id) { // one person's places
+  leaveWar();
   who = id; plot(); const list = [...new Set(EVENTS.filter(e => e.id === id && e.spot).map(e => e.spot))];
   if (list.length) area(list, true); else drawMap();
 }
@@ -329,8 +331,9 @@ function paintMap(q, fresh) {
   ctx.fillStyle = "#fafaf5"; ctx.fill(SHAPES.land); ctx.fill(SHAPES.us); stroke("land", "#d3dad4", .8); stroke("us", "#c9d2cc", .8);
   if (q.k > 9) stroke("counties", "#e6e9e0", .8); stroke("states", "#cbd2c8", 1);
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.textAlign = "center";
-  if (q.k > 9 && q.k < 60) { ctx.fillStyle = "#a3aa9c"; ctx.font = `italic ${Math.min(26, 12 + q.k * .22)}px Newsreader,Georgia,serif`; STATES.forEach(([n, a, b]) => ctx.fillText(n, a * q.k + q.x, b * q.k + q.y)); }
-  ctx.lineCap = "round"; if (again) putDots(q.k);
+  if ((q.k > 9 || (month !== null && !small())) && q.k < 60) { ctx.fillStyle = "#a3aa9c"; ctx.font = `italic ${Math.min(26, 12 + q.k * .22)}px Newsreader,Georgia,serif`; STATES.forEach(([n, a, b]) => ctx.fillText(n, a * q.k + q.x, b * q.k + q.y)); }
+  ctx.lineCap = "round"; if (month !== null) return paintWar(q, again);
+  if (again) putDots(q.k);
   MOVES.forEach(m => {
     if (m.year > year || (who && m.id !== who)) return;
     const ga = home[m.a], gb = home[m.b]; if (!ga || !gb || ga === gb) return;
@@ -346,7 +349,7 @@ function paintMap(q, fresh) {
 }
 const plot = () => {
   if (now !== "places") return; seen && paintMap(seen, true);
-  $("#areas").hidden = !!who; const o = $("#only"); o.hidden = !who; $("#loose").hidden = !!who; if (who) o.textContent = `${full(P[who])}’s places  ×`;
+  $("#areas").hidden = !!who; const o = $("#only"); o.hidden = !who; $("#loose").hidden = !!who || month !== null; if (who) o.textContent = `${full(P[who])}’s places  ×`;
 };
 function putDots(z) { // places too close to tell apart share a dot until you zoom in
   const at = {}; EVENTS.forEach(e => { if (e.spot && live(e)) (at[e.spot] ??= []).push(e); });
@@ -386,15 +389,15 @@ function openSpots(list) {
 }
 const LOOSE = EVENTS.filter(e => e.broad); $("#loose").textContent = `${LOOSE.length} records name only a state or country`;
 $("#loose").onclick = () => { box.innerHTML = `${CLOSE}<div class="in"><h2 id="box-name">Not on the map</h2><p class="rel">These records give only a state or country, so there is no town or county to mark.</p>${byPerson(LOOSE)}</div>`; spotOpen = null; panel(); };
-document.querySelectorAll("#areas button").forEach(b => b.onclick = () => area(AREAS[b.dataset.area](), true));
+document.querySelectorAll("#areas button").forEach(b => b.onclick = () => { if (b.dataset.area === "war") return month === null ? enterWar() : (leaveWar(), area(AREAS.us(), true)); leaveWar(); area(AREAS[b.dataset.area](), true); });
 $("#only").onclick = () => { who = null; plot(); };
 const range = $("#year"); Object.assign(range, { min: EVENTS[0].year, max: LAST_YEAR, value: LAST_YEAR });
 function setYear(n) { year = +n; range.value = n; $("#yearout").textContent = year >= LAST_YEAR ? "All years" : year; range.setAttribute("aria-valuetext", $("#yearout").textContent); plot(); }
-range.oninput = () => { stop(); setYear(range.value); };
+range.oninput = () => { stop(); month === null ? setYear(range.value) : setMonth(range.value); };
 const ICON = { play: '<path d="M7 5v10l8-5z"/>', pause: '<path d="M7 5v10M13 5v10" stroke-width="2.5"/>' };
 function stop() { clearInterval(playing); playing = 0; $("#play svg").innerHTML = ICON.play; $("#play").setAttribute("aria-label", "Play through the years"); }
 $("#play").onclick = () => {
-  if (playing) return stop();
+  if (playing) return stop(); if (month !== null) return march();
   if (year >= LAST_YEAR) setYear(range.min); $("#play svg").innerHTML = ICON.pause; $("#play").setAttribute("aria-label", "Pause");
   playing = setInterval(() => { setYear(Math.min(LAST_YEAR, year + 1)); if (year >= LAST_YEAR) stop(); }, 100);
 };
@@ -402,7 +405,7 @@ $("#play").onclick = () => {
 /* Timeline */
 const PIN = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s5-4.6 5-9a5 5 0 0 0-10 0c0 4.4 5 9 5 9z"/><circle cx="10" cy="8" r="1.7"/></svg>`;
 const where = s => `${SPOTS_AT[s][0]}, ${SPOTS_AT[s][1]}`;
-const stories = war => (war ? `<div class="intro"><h2>The family in the Civil War</h2><p>${esc(WAR_INTRO)}</p><div class="chips">${Object.keys(WAR).map(id => `<button data-id="${id}">${face(id, HOMESIDE)}${esc(full(P[id]))}</button>`).join("")}</div></div>` : "") + STORIES.filter(s => war ? s[5] : s[5] !== "war only").map(([y, t, d, ids, s]) => `<article class="story"><time>${y}</time><div><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="chips">${ids.map(id => `<button data-id="${id}">${face(id, HOMESIDE)}${esc(full(P[id]))}</button>`).join("")}${s ? `<button class="at" data-at="${s}">${PIN}${esc(where(s))}</button>` : ""}</div></div></article>`).join("");
+const stories = war => (war ? `<div class="intro"><h2>The family in the Civil War</h2><p>${esc(WAR_INTRO)}</p><div class="chips">${Object.keys(WAR).map(id => `<button data-id="${id}">${face(id, HOMESIDE)}${esc(full(P[id]))}</button>`).join("")}<button data-warmap>See the war map</button></div></div>` : "") + STORIES.filter(s => war ? s[5] : s[5] !== "war only").map(([y, t, d, ids, s]) => `<article class="story"><time>${y}</time><div><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="chips">${ids.map(id => `<button data-id="${id}">${face(id, HOMESIDE)}${esc(full(P[id]))}</button>`).join("")}${s ? `<button class="at" data-at="${s}">${PIN}${esc(where(s))}</button>` : ""}</div></div></article>`).join("");
 const everything = () => {
   const out = {}; EVENTS.forEach(e => { // a wedding is listed once, under the first of the couple
     if (e.kind === "Married" && EVENTS.some(o => o !== e && o.kind === "Married" && o.year === e.year && P[e.id].spouses?.includes(o.id) && EVENTS.indexOf(o) < EVENTS.indexOf(e))) return;
@@ -429,6 +432,7 @@ function zoom(f, cx = innerWidth / 2, cy = innerHeight / 2, glide) {
   const n = now === "places" ? Math.min(160, Math.max(.7, k * f)) : Math.min(3, Math.max(.18, k * f)); x = cx - (cx - x) * n / k; y = cy - (cy - y) * n / k; k = n; draw(glide);
 }
 function fit(glide) {
+  if (now === "places" && month !== null) return frameWar(glide);
   if (now === "places") { who = null; return area(Object.keys(SPOTS_AT).filter(s => !SPOTS_AT[s].unused), glide); }
   const v = V[now], w = innerWidth, h = innerHeight - TOP() - FOOT(), pad = small() ? 8 : 28;
   k = Math.min(1.35, (w - pad * 2) / v.w, (h + (now === "fan" && !small() ? 14 : 0)) / v.h); // the fan's corners are empty, so it can run between the controls
@@ -500,7 +504,9 @@ view.addEventListener("wheel", e => {
 main.addEventListener("click", e => {
   if (moved && view.contains(e.target)) return;
   const dot = e.target.closest("[data-dot]"); if (dot) return pressDot(dot);
+  const man = e.target.closest("[data-man]"); if (man) return pick1(man.dataset.man);
   const at = e.target.closest("[data-at]"); if (at) { show("places"); area([at.dataset.at]); return openSpots([at.dataset.at]); }
+  if (e.target.closest("[data-warmap]")) { show("places"); return enterWar(); }
   const b = e.target.closest("[data-id]");
   if (!b) { if (now === "places" && who && !chosen) { who = null; plot(); } return shut(); }
   if (far()) { x += innerWidth / 2 - e.clientX; y += innerHeight / 2 - e.clientY; return zoom(1 / k, undefined, undefined, true); } // too small to read: move closer first
@@ -534,7 +540,7 @@ function note() { // the pill at the top: how to drag, or the way back to Jeremy
 $("#start").onclick = e => { if (e.target.closest("button")) { shut(); setRoot(HOME); } };
 
 function show(to) {
-  now = to; const move = drawn(), map = to === "places"; stop(); who = null;
+  leaveWar(); now = to; const move = drawn(), map = to === "places"; stop(); who = null;
   $("#list").hidden = to !== "list"; $("#timeline").hidden = $("#kinds").hidden = to !== "timeline"; view.hidden = $("#zoom").hidden = $("#fit").hidden = !move;
   ["fan", "tree", "places"].forEach(v => V[v].el.hidden = to !== v);
   $("#years").hidden = $("#loose").hidden = $("#areas").hidden = !map; $("#only").hidden = true;
@@ -559,7 +565,7 @@ function shade() { // colouring only applies where the family is drawn
 function warBar() {
   const el = $("#war"), ids = Object.keys(WAR); el.hidden = body.dataset.colour !== "war"; if (el.hidden) return;
   const here = ids.filter(id => now === "list" ? id in DEPTH : V[now].nodes[id]), tree = ids.filter(id => V.tree.nodes[id]);
-  el.innerHTML = `<b>${ids.length} served${here.length < ids.length ? `, ${here.length || "none"} shown here` : ""}</b>${now === "fan" && tree.length > here.length ? `<button data-do="tree">See ${tree.length === ids.length ? "all" : tree.length} in Tree</button>` : ""}<button data-do="stories">Stories</button>${ids.map(id => `<button data-who="${id}"${here.includes(id) ? "" : ' class="away"'}>${esc(WAR[id][0])}</button>`).join("")}`; el.scrollLeft = 0;
+  el.innerHTML = `<b>${ids.length} served${here.length < ids.length ? `, ${here.length || "none"} shown here` : ""}</b>${now === "fan" && tree.length > here.length ? `<button data-do="tree">See ${tree.length === ids.length ? "all" : tree.length} in Tree</button>` : ""}<button data-do="map">Map</button><button data-do="stories">Stories</button>${ids.map(id => `<button data-who="${id}"${here.includes(id) ? "" : ' class="away"'}>${esc(WAR[id][0])}</button>`).join("")}`; el.scrollLeft = 0;
 }
 function gather() { // bring everyone who served into view
   const p = Object.keys(WAR).map(id => V.tree.pos[id]).filter(Boolean); if (!p.length) return;
@@ -569,9 +575,81 @@ function gather() { // bring everyone who served into view
 $("#war").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.who) return open(b.dataset.who);
+  if (b.dataset.do === "map") { shut(); show("places"); return enterWar(); }
   if (b.dataset.do === "tree") { show("tree"); return gather(); }
   show("timeline"); $('[data-kind="war"]').click();
 };
+
+/* The Civil War map: month by month, each man where a record puts him */
+const MONTHS = []; for (let y = 1861, m = 8; y < 1865 || m < 6; m > 11 ? (m = 1, y++) : m++) MONTHS.push(`${y}-${String(m).padStart(2, "0")}`);
+const NAMES = "January February March April May June July August September October November December".split(" ");
+const monthName = (s, brief) => { const n = NAMES[s.slice(5) - 1]; return `${brief ? n.slice(0, 3) : n} ${s.slice(0, 4)}`; };
+Object.values(CAMPAIGN).forEach(l => l.forEach(r => { r.a = MONTHS.indexOf(r[0]); r.b = MONTHS.indexOf(r[1]); }));
+Object.entries(WAR_SPOTS).forEach(([s, v]) => XY["war-" + s] = toXY(v[1], v[2]));
+const NEWS = new Set(Object.values(CAMPAIGN).flat().map(r => r.a)); let man = null;
+function standing(id) { // what is known of one man in this month
+  const l = CAMPAIGN[id]; if (!l) return { text: "Served in Company F. No dated records found yet, so he isn’t on the map.", off: true };
+  const past = l.filter(r => r.a <= month), last = past[past.length - 1]; if (!last) return { text: "Not yet in the army.", off: true };
+  const fresh = past.filter(r => r.a === month), on = past.filter(r => r.b >= month), known = [...past].reverse().find(r => r[2]);
+  if (last[4] && last.a < month) return { text: last[4] === "died" ? `Died in ${monthName(last[0])}.` : "Out of the army.", off: true };
+  const placed = [...on].reverse().find(r => r[2]), say = (fresh.length ? fresh : on.slice(-1)).map(r => r[3]).join(" ");
+  if (placed) return { text: say, spot: placed[2], fresh: fresh.length };
+  return { text: say || "No record for this month.", more: known ? `Last recorded ${known[2] === "regiment" ? "with the regiment" : known[2] === "coast" ? "on the coast below Savannah" : "at " + WAR_SPOTS[known[2]][0]}, ${monthName(known[1])}.` : "", spot: known?.[2], faint: true, fresh: fresh.length };
+}
+function setMonth(n) {
+  month = +n; range.value = n; const t = monthName(MONTHS[month]); $("#yearout").textContent = monthName(MONTHS[month], true); range.setAttribute("aria-valuetext", t);
+  const el = $("#ledger"), at = el.scrollTop;
+  el.innerHTML = `<h2>${t}</h2>${Object.keys(WAR).map(id => { const s = standing(id); return `<div class="man${s.off ? " off" : ""}${s.fresh ? " new" : ""}${man === id ? " on" : ""}"><button data-man="${id}" aria-pressed="${man === id}"><b>${esc(WAR[id][0])}</b><span>${esc(s.text)}${s.more ? ` <i>${esc(s.more)}</i>` : ""}</span></button>${man === id ? `<button class="page" data-page="${id}">Open his page</button>` : ""}</div>`; }).join("")}<p class="note">Solid name: a record covers this month. Outlined name: where he was last recorded. “With the regiment” means he was present but the roll gives no place. Lines join recorded places and aren’t the routes taken.</p>`;
+  el.scrollTop = playing && small() ? 0 : at; if (seen) paintMap(seen, true);
+}
+const frameWar = glide => area((man && CAMPAIGN[man] ? [...new Set(CAMPAIGN[man].map(r => r[2]).filter(Boolean))] : Object.keys(WAR_SPOTS)).map(s => "war-" + s), glide);
+function enterWar(id) {
+  stop(); who = null; spotOpen = null; man = id || null; month = 0; Object.assign(range, { min: 0, max: MONTHS.length - 1 }); range.setAttribute("aria-label", "Month of the war");
+  $("#ledger").hidden = false; $("#loose").hidden = true; $("#only").hidden = true; $("#areas").hidden = false; body.classList.add("campaign"); $('[data-area="war"]').setAttribute("aria-pressed", true); $("#play").setAttribute("aria-label", "Play through the war");
+  setMonth(id ? CAMPAIGN[id][0].a : 0); frameWar(true);
+}
+function leaveWar() {
+  if (month === null) return; stop(); month = null; man = null; $("#ledger").hidden = true; body.classList.remove("campaign"); $('[data-area="war"]').setAttribute("aria-pressed", false);
+  Object.assign(range, { min: EVENTS[0].year, max: LAST_YEAR }); range.setAttribute("aria-label", "Show up to this year"); setYear(LAST_YEAR);
+}
+function pick1(id) { man = man === id ? null : id; setMonth(month); if (man && !CAMPAIGN[man]) return; frameWar(true); }
+function march() { // wait on months with something new, hurry through the rest
+  if (month >= MONTHS.length - 1) setMonth(0);
+  $("#play svg").innerHTML = ICON.pause; $("#play").setAttribute("aria-label", "Pause");
+  const step = () => { playing = setTimeout(() => { setMonth(month + 1); month >= MONTHS.length - 1 ? stop() : step(); }, NEWS.has(month) ? 2600 : 450); }; step();
+}
+$("#ledger").onclick = e => { const p = e.target.closest("[data-page]"), m = e.target.closest("[data-man]"); if (p) { stop(); open(p.dataset.page); } else if (m) pick1(m.dataset.man); };
+function paintWar(q, again) {
+  const at = s => { const p = XY["war-" + s]; return [p[0] * q.k + q.x, p[1] * q.k + q.y]; };
+  Object.entries(CAMPAIGN).forEach(([id, l]) => {
+    if (man && man !== id) return; const legs = l.filter(r => r[2] && r[2] !== "regiment" && r.a <= month);
+    legs.forEach((r, i) => {
+      if (!i || legs[i - 1][2] === r[2]) return; const [ax, ay] = at(legs[i - 1][2]), [bx, by] = at(r[2]), fresh = r.a === month; if (Math.hypot(bx - ax, by - ay) < 10) return;
+      const mx = (ax + bx) / 2 + (by - ay) * .14, my = (ay + by) / 2 - (bx - ax) * .14;
+      ctx.globalAlpha = fresh ? .95 : man ? .5 : .16; ctx.strokeStyle = "#8d4a35"; ctx.lineWidth = fresh ? 2.4 : 1.6; ctx.setLineDash([1, 6]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke(); ctx.setLineDash([]);
+      if (!fresh && !man) return; const u = .56, v = 1 - u, px = v * v * ax + 2 * v * u * mx + u * u * bx, py = v * v * ay + 2 * v * u * my + u * u * by, an = Math.atan2(v * (my - ay) + u * (by - my), v * (mx - ax) + u * (bx - mx));
+      ctx.beginPath(); ctx.moveTo(px - 8 * Math.cos(an - .5), py - 8 * Math.sin(an - .5)); ctx.lineTo(px, py); ctx.lineTo(px - 8 * Math.cos(an + .5), py - 8 * Math.sin(an + .5)); ctx.stroke();
+    });
+  });
+  ctx.globalAlpha = 1; dots.style.transform = `translate(${q.x}px,${q.y}px)`; if (again) putMen(q.k, q.x);
+}
+function putMen(z, left) {
+  const call = id => small() ? WAR[id][0].replace(/ (Harbin|Riley|Thomas)$/, "") : WAR[id][0];
+  const posts = [];
+  Object.keys(CAMPAIGN).forEach(id => {
+    const s = standing(id); if (s.off || !s.spot) return; const p = XY["war-" + s.spot], g = posts.find(g => (g.spots[0] === "regiment") === (s.spot === "regiment") && Math.hypot(g.x - p[0] * z, g.y - p[1] * z) < 16);
+    if (g) { g.men.push([id, s]); if (!g.spots.includes(s.spot)) g.spots.push(s.spot); } else posts.push({ x: p[0] * z, y: p[1] * z, spots: [s.spot], men: [[id, s]] });
+  });
+  const taken = posts.map(g => [g.x - 8, g.y - 8, g.x + 8, g.y + 8]);
+  posts.sort((a, b) => b.men.length - a.men.length).forEach(g => { // put each list of names on whichever side has room
+    g.reg = g.spots[0] === "regiment"; g.name = g.reg ? "With the regiment" : g.spots.includes("richmond") && g.spots.includes("mechanicsville") ? "Near Richmond" : g.spots.map(s => WAR_SPOTS[s][0]).join(", ");
+    const w = Math.max(g.name.length * 6.8, ...g.men.map(m => call(m[0]).length * 7.4 + 22)) + 6, h = 19 + g.men.length * 27, opts = [];
+    [0, .5, -.5, 1, -1, 1.4, -1.4].forEach(d => (g.reg ? ["l", "r"] : ["r", "l"]).forEach(s => opts.push([s, s === "r" ? g.x + 13 : g.x - 13 - w, g.y - 9 - (h - 18) * (d + 1) / 2])));
+    [[0, 0], [-.35, 0], [.35, 0], [0, 26], [-.35, 26], [.35, 26]].forEach(([d, far]) => opts.push(["r", g.x - w / 2 + d * w, g.y + 12 + far], ["r", g.x - w / 2 + d * w, g.y - 12 - far - h]));
+    const seenOn = o => o[1] + left > 4 && o[1] + w + left < innerWidth - 4, fits = o => seenOn(o) && !taken.some(b => b[0] < o[1] + w && b[2] > o[1] && b[1] < o[2] + h && b[3] > o[2]), o = opts.find(fits) || opts.find(seenOn) || opts[0]; taken.push([o[1], o[2], o[1] + w, o[2] + h]); g.o = o; g.w = w;
+  });
+  dots.innerHTML = posts.map(g => `<i class="post${g.reg ? " reg" : ""}" style="left:${g.x}px;top:${g.y}px"></i><div class="men ${g.o[0]}" style="left:${g.o[1]}px;top:${g.o[2]}px;width:${g.w}px"><em>${esc(g.name)}</em>${g.men.map(([id, s]) => `<button data-man="${id}" class="${s.faint ? "faint" : ""}${man && man !== id ? " dim" : ""}">${esc(call(id))}</button>`).join("")}</div>`).join("");
+}
 
 /* Search */
 const q = $("#q"), hits = $("#hits"); $("kbd").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";

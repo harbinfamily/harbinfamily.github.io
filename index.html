@@ -2,46 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f9f4">
 <title>The Harbin family tree</title>
 <meta name="description" content="Eleven generations of the Harbin family and the families that joined it.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 8h10v16H4M14 16h14' fill='none' stroke='%23235a4a' stroke-width='4'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Libre+Franklin:wght@400;500;650&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?7">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 24a14 14 0 0 1 14-14v8a6 6 0 0 0-6 6z' fill='%23cdbd9c'/><path d='M16 10a14 14 0 0 1 14 14h-8a6 6 0 0 0-6-6z' fill='%239dbccd'/></svg>">
+<link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?8">
 </head>
-<body>
-<header>
-  <h1>Harbin family tree</h1>
-  <div class="tools">
-    <div class="views" role="group" aria-label="View">
-      <button id="v-tree" aria-pressed="true">Tree</button>
-      <button id="v-list" aria-pressed="false">List</button>
-    </div>
-    <div class="search">
-      <input id="q" type="search" placeholder="Find a person" aria-label="Find a person" autocomplete="off">
-      <ul id="hits" hidden></ul>
-    </div>
-  </div>
-</header>
+<body data-colour="side">
 <main>
   <div id="view" aria-label="Family tree. Drag to move around.">
-    <div id="world"><svg id="lines" aria-hidden="true"></svg></div>
+    <div id="fan" class="world"></div>
+    <div id="tree" class="world" hidden><svg id="lines" aria-hidden="true"></svg></div>
   </div>
   <div id="list" hidden></div>
-  <div id="legend"><span>Born in</span></div>
-  <div id="zoom" role="group" aria-label="Zoom">
-    <button id="zin" aria-label="Zoom in">+</button>
-    <button id="zout" aria-label="Zoom out">−</button>
-    <button id="fit">Whole tree</button>
-  </div>
 </main>
+<header>
+  <h1 class="pill">Harbin Family Tree</h1>
+  <div class="search pill">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg>
+    <input id="q" type="search" placeholder="Search" aria-label="Find a person" autocomplete="off">
+    <kbd aria-hidden="true"></kbd>
+    <ul id="hits" hidden></ul>
+  </div>
+</header>
+<nav class="pill" aria-label="View">
+  <button data-view="fan" aria-pressed="true">Fan</button>
+  <button data-view="tree" aria-pressed="false">Tree</button>
+  <button data-view="list" aria-pressed="false">List</button>
+</nav>
+<div id="controls">
+  <div id="colour" class="pill" role="group" aria-label="Colour by">
+    <button data-colour="side" aria-pressed="true">Family side</button>
+    <button data-colour="place" aria-pressed="false">Birthplace</button>
+  </div>
+  <div id="zoom" class="pill" role="group" aria-label="Zoom">
+    <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button>
+    <output id="pct">100%</output>
+    <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button>
+  </div>
+  <button id="fit" class="pill" aria-label="Show everyone" title="Show everyone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/></svg></button>
+</div>
+<div id="legend" class="pill" hidden></div>
 <div id="tip" role="tooltip" hidden></div>
-<dialog id="box" aria-labelledby="box-name"></dialog>
+<aside id="box" aria-labelledby="box-name" tabindex="-1" inert></aside>
 <noscript>This family tree needs JavaScript to display.</noscript>
-<script src="people.js?7"></script>
-<script src="app.js?7"></script>
+<script src="people.js?8"></script>
+<script src="app.js?8"></script>
 </body>
 </html>

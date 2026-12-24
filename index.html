@@ -9,7 +9,7 @@
 <meta name="description" content="Eleven generations of the Harbin family and the families that joined it.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 24a14 14 0 0 1 14-14v8a6 6 0 0 0-6 6z' fill='%23cdbd9c'/><path d='M16 10a14 14 0 0 1 14 14h-8a6 6 0 0 0-6-6z' fill='%239dbccd'/></svg>">
 <link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?13">
+<link rel="stylesheet" href="style.css?14">
 </head>
 <body data-colour="side">
 <main>
@@ -35,7 +35,7 @@
 </div>
 <button id="only" class="pill sub" hidden></button>
 <div id="kinds" class="pill sub" role="group" aria-label="Show" hidden>
-  <button data-kind="stories" aria-pressed="true">Stories</button><button data-kind="all" aria-pressed="false">All events</button>
+  <button data-kind="stories" aria-pressed="true">Stories</button><button data-kind="war" aria-pressed="false">Civil War</button><button data-kind="all" aria-pressed="false">All events</button>
 </div>
 <nav class="pill" aria-label="View">
   <button data-view="fan" aria-pressed="true">Fan</button>
@@ -45,9 +45,10 @@
   <button data-view="list" aria-pressed="false">List</button>
 </nav>
 <div id="controls">
-  <div id="colour" class="pill" role="group" aria-label="Colour by">
-    <button data-colour="side" aria-pressed="true">Family side</button>
+  <div id="colour" class="pill" role="group" aria-label="Highlight">
+    <button data-colour="side" aria-pressed="true">Family<span> side</span></button>
     <button data-colour="place" aria-pressed="false">Birthplace</button>
+    <button data-colour="war" aria-pressed="false">Civil War</button>
   </div>
   <div id="years" class="pill" hidden>
     <button id="play" aria-label="Play through the years"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10l8-5z"/></svg></button>
@@ -62,14 +63,15 @@
 </div>
 <button id="loose" class="pill" hidden></button>
 <div id="legend" class="pill" hidden></div>
+<div id="war" class="pill sub" role="group" aria-label="People who served in the Civil War" hidden></div>
 <div id="start" class="pill sub" hidden></div>
 <div id="ghost" hidden aria-hidden="true"></div>
 <div id="tip" role="tooltip" hidden></div>
 <aside id="box" aria-labelledby="box-name" tabindex="-1" inert></aside>
 <noscript>This family tree needs JavaScript to display.</noscript>
-<script src="people.js?13"></script>
-<script src="events.js?13"></script>
-<script src="map.js?13"></script>
-<script src="app.js?13"></script>
+<script src="people.js?14"></script>
+<script src="events.js?14"></script>
+<script src="map.js?14"></script>
+<script src="app.js?14"></script>
 </body>
 </html>

@@ -86,13 +86,13 @@ const initials = p => p.first[0] + (p.last ? p.last[0] : "");
 
 const side = (id, map = SIDE) => map[id] || HOMESIDE[id] || "root";
 const tint = (id, map) => `--s:var(--${side(id, map)});--p:var(--${P[id].place || "none"})`;
-const label = (el, id) => { el.dataset.id = id; el.style.cssText += tint(id); el.setAttribute("aria-label", `${full(P[id])}, ${years(P[id]) || "dates not known"}`); };
-const face = (id, map) => `<i class="face" data-id="${id}" style="${tint(id, map)}" aria-hidden="true">${esc(initials(P[id]))}</i>`;
+const label = (el, id) => { el.dataset.id = id; if (WAR[id]) el.dataset.war = ""; el.style.cssText += tint(id); el.setAttribute("aria-label", `${full(P[id])}, ${years(P[id]) || "dates not known"}`); };
+const face = (id, map) => `<i class="face" data-id="${id}"${WAR[id] ? " data-war" : ""} style="${tint(id, map)}" aria-hidden="true">${esc(initials(P[id]))}</i>`;
 
 /* The two drawings share one set of move and zoom controls. pos holds each person's box, in the drawing's own units. */
 const V = { fan: { el: $("#fan"), pos: {}, nodes: {} }, tree: { el: $("#tree"), pos: {}, nodes: {} }, places: { el: $("#places"), pos: {}, nodes: {}, w: MAP.w, h: MAP.h } };
 const drawn = () => now === "fan" || now === "tree" || now === "places";
-let now = "fan", chosen = null;
+let now = "fan", chosen = null, mode = "side";
 
 /* Fan: one person in the middle, each ring one generation further back. A family gets room for the number of lines it holds. */
 const FROM = 191, SPAN = 202, RINGS = [0, 84, 152, 226, 330, 434, 538, 642, 724, 806, 888, 970];
@@ -233,7 +233,7 @@ function open(id) {
   box.innerHTML = `${CLOSE}<div class="in">
     <div class="top">${face(id)}<div><h2 id="box-name">${esc(full(p))}</h2><p class="rel">${esc(REL[id] || p.brief)}</p></div></div>
     <div class="acts"><button class="show" data-show="${id}">Show in tree</button>${EVENTS.some(e => e.id === id && e.spot) ? `<button class="show" data-map="${id}">Show on map</button>` : ""}${id === root ? "" : `<button class="show" data-root="${id}">Put ${esc(call(id))} at the center</button>`}</div>
-    <dl>${dates(p).map(d => `<dt>${d[0]}</dt><dd>${esc(d[1])}</dd>`).join("")}</dl>
+    <dl>${dates(p).map(d => `<dt>${d[0]}</dt><dd>${esc(d[1])}</dd>`).join("")}${WAR[id] ? `<dt>Civil War</dt><dd>${esc(WAR[id][1])} (Confederate)</dd>` : ""}</dl>
     ${p.intro || (REL[id] && !p.facts.length && !p.living) ? `<p>${esc(p.intro || p.brief)}</p>` : ""}
     ${p.facts.length ? `<h3>Life</h3><ol class="life">${p.facts.map(f => `<li><b>${f[0]}</b>${esc(f[1])}</li>`).join("")}</ol>` : ""}
     ${fam.length ? `<h3>Family</h3><dl class="fam">${fam.map(f => `<dt>${f[0]}</dt><dd>${f[1].map(link).join("")}</dd>`).join("")}</dl>` : ""}
@@ -402,7 +402,7 @@ $("#play").onclick = () => {
 /* Timeline */
 const PIN = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s5-4.6 5-9a5 5 0 0 0-10 0c0 4.4 5 9 5 9z"/><circle cx="10" cy="8" r="1.7"/></svg>`;
 const where = s => `${SPOTS_AT[s][0]}, ${SPOTS_AT[s][1]}`;
-const stories = () => STORIES.map(([y, t, d, ids, s]) => `<article class="story"><time>${y}</time><div><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="chips">${ids.map(id => `<button data-id="${id}">${face(id, HOMESIDE)}${esc(full(P[id]))}</button>`).join("")}${s ? `<button class="at" data-at="${s}">${PIN}${esc(where(s))}</button>` : ""}</div></div></article>`).join("");
+const stories = war => (war ? `<div class="intro"><h2>The family in the Civil War</h2><p>${esc(WAR_INTRO)}</p><div class="chips">${Object.keys(WAR).map(id => `<button data-id="${id}">${face(id, HOMESIDE)}${esc(full(P[id]))}</button>`).join("")}</div></div>` : "") + STORIES.filter(s => war ? s[5] : s[5] !== "war only").map(([y, t, d, ids, s]) => `<article class="story"><time>${y}</time><div><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="chips">${ids.map(id => `<button data-id="${id}">${face(id, HOMESIDE)}${esc(full(P[id]))}</button>`).join("")}${s ? `<button class="at" data-at="${s}">${PIN}${esc(where(s))}</button>` : ""}</div></div></article>`).join("");
 const everything = () => {
   const out = {}; EVENTS.forEach(e => { // a wedding is listed once, under the first of the couple
     if (e.kind === "Married" && EVENTS.some(o => o !== e && o.kind === "Married" && o.year === e.year && P[e.id].spouses?.includes(o.id) && EVENTS.indexOf(o) < EVENTS.indexOf(e))) return;
@@ -412,7 +412,7 @@ const everything = () => {
 };
 const line = $("#timeline"); line.innerHTML = stories();
 document.querySelectorAll("#kinds button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("#kinds button").forEach(o => o.setAttribute("aria-pressed", o === b)); line.innerHTML = b.dataset.kind === "all" ? everything() : stories(); line.scrollTop = 0;
+  document.querySelectorAll("#kinds button").forEach(o => o.setAttribute("aria-pressed", o === b)); line.innerHTML = b.dataset.kind === "all" ? everything() : stories(b.dataset.kind === "war"); line.scrollTop = 0;
 });
 
 /* Move and zoom */
@@ -522,13 +522,13 @@ const drew = () => { relate(); fan(); tree(); list(); };
 function setRoot(id, quiet) {
   if (id === root || !P[id]) return; root = id; drew(); trace(null);
   const u = new URL(location.href); id === HOME ? u.searchParams.delete("start") : u.searchParams.set("start", id); u.hash = ""; history.replaceState(null, "", u);
-  note(); if (quiet) return; if (now === "fan" || now === "tree") start();
+  shade(); if (quiet) return; if (now === "fan" || now === "tree") start();
   const el = now === "list" ? $("#list") : V[now]?.el.firstElementChild?.parentElement; if (el && !matchMedia("(prefers-reduced-motion:reduce)").matches) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
 }
 const touch = matchMedia("(pointer:coarse)").matches; let learned = false; try { learned = !!localStorage.getItem("dragged"); } catch {}
 function note() { // the pill at the top: how to drag, or the way back to Jeremy
   const el = $("#start"), views = now === "fan" || now === "tree" || now === "list", away = root !== HOME;
-  el.hidden = !(views && (away || (now === "fan" && !learned))); el.classList.toggle("tip", !away); body.classList.toggle("away", away && views);
+  el.hidden = !(views && (away || (now === "fan" && !learned && mode !== "war"))); el.classList.toggle("tip", !away); body.classList.toggle("away", away && views); body.classList.toggle("warred", views && mode === "war");
   el.innerHTML = away ? `<span>Starting from ${esc(full(P[root]))}</span><button>Back to ${esc(call(HOME))}</button>` : touch ? "Hold a name, then drag it to the center" : "Drag anyone to the center to see their tree";
 }
 $("#start").onclick = e => { if (e.target.closest("button")) { shut(); setRoot(HOME); } };
@@ -538,18 +538,40 @@ function show(to) {
   $("#list").hidden = to !== "list"; $("#timeline").hidden = $("#kinds").hidden = to !== "timeline"; view.hidden = $("#zoom").hidden = $("#fit").hidden = !move;
   ["fan", "tree", "places"].forEach(v => V[v].el.hidden = to !== v);
   $("#years").hidden = $("#loose").hidden = $("#areas").hidden = !map; $("#only").hidden = true;
-  $("#colour").hidden = map || to === "timeline"; $("#legend").hidden = $("#colour").hidden || body.dataset.colour !== "place";
+  $("#colour").hidden = map || to === "timeline"; shade();
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === to));
-  hideTip(); note(); if (move) start();
+  hideTip(); if (move) start(); if (to === "tree" && mode === "war") gather();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => { shut(); show(b.dataset.view); });
 
 /* Colour by family side or by birthplace */
 Object.entries(PLACES).forEach(([c, v]) => $("#legend").insertAdjacentHTML("beforeend", `<span><i style="background:var(--${c})"></i>${v}</span>`));
 document.querySelectorAll("#colour button").forEach(b => b.onclick = () => {
-  body.dataset.colour = b.dataset.colour; $("#legend").hidden = b.dataset.colour !== "place";
-  document.querySelectorAll("#colour button").forEach(o => o.setAttribute("aria-pressed", o === b));
+  mode = b.dataset.colour; document.querySelectorAll("#colour button").forEach(o => o.setAttribute("aria-pressed", o === b));
+  shade(); if (mode === "war" && now === "tree") gather();
 });
+function shade() { // colouring only applies where the family is drawn
+  const on = now === "fan" || now === "tree" || now === "list"; body.dataset.colour = on ? mode : "side";
+  $("#legend").hidden = !on || mode !== "place"; warBar(); note();
+}
+
+/* Civil War: the people who served stand out, and a bar at the top lists them */
+function warBar() {
+  const el = $("#war"), ids = Object.keys(WAR); el.hidden = body.dataset.colour !== "war"; if (el.hidden) return;
+  const here = ids.filter(id => now === "list" ? id in DEPTH : V[now].nodes[id]), tree = ids.filter(id => V.tree.nodes[id]);
+  el.innerHTML = `<b>${ids.length} served${here.length < ids.length ? `, ${here.length || "none"} shown here` : ""}</b>${now === "fan" && tree.length > here.length ? `<button data-do="tree">See ${tree.length === ids.length ? "all" : tree.length} in Tree</button>` : ""}<button data-do="stories">Stories</button>${ids.map(id => `<button data-who="${id}"${here.includes(id) ? "" : ' class="away"'}>${esc(WAR[id][0])}</button>`).join("")}`; el.scrollLeft = 0;
+}
+function gather() { // bring everyone who served into view
+  const p = Object.keys(WAR).map(id => V.tree.pos[id]).filter(Boolean); if (!p.length) return;
+  const x0 = Math.min(...p.map(q => q.x)), x1 = Math.max(...p.map(q => q.x + q.w)), y0 = Math.min(...p.map(q => q.y)), y1 = Math.max(...p.map(q => q.y + q.h)), h = innerHeight - TOP() - FOOT() - 30;
+  k = Math.max(small() ? .6 : .5, Math.min(1.1, (innerWidth - 60) / (x1 - x0), h / (y1 - y0))); x = innerWidth / 2 - (x0 + x1) / 2 * k; y = TOP() + 30 + h / 2 - (y0 + y1) / 2 * k; draw(true);
+}
+$("#war").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.who) return open(b.dataset.who);
+  if (b.dataset.do === "tree") { show("tree"); return gather(); }
+  show("timeline"); $('[data-kind="war"]').click();
+};
 
 /* Search */
 const q = $("#q"), hits = $("#hits"); $("kbd").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";

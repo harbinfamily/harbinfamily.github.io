@@ -55,7 +55,7 @@ const short = y => y.replace("about ", "c. ");
 const years = p => p.by && /^\d{4}$/.test(p.dy) ? `${short(p.by)}–${p.dy}` : p.living && !p.by ? "living" : p.by ? `b. ${short(p.by)}` : p.dy ? `d. ${p.dy}` : "";
 const dates = p => p.living ? (p.by ? [["Born", p.by]] : []) : [["Born", p.born], ["Died", p.died]];
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const initials = p => p.first[0] + (p.last || "")[0];
+const initials = p => p.first[0] + (p.last ? p.last[0] : "");
 
 /* One soft colour for each of Jeremy's grandparents and everyone behind them */
 const SIDE = { [ROOT]: "root", lily: "lily", jbuckley: "lily", helene: "lily" };

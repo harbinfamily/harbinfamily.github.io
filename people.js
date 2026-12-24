@@ -2,14 +2,14 @@
    born/died: shown in full. by/dy: years for the small cards.
    place: birthplace colour key (md, nc, sc, ga, pa, in, it, ie) or null when no record says.
    living: true = name and birth year only, no dates or places.
-   facts: [year, text, map spot]. The spot is a name from SPOTS_AT in events.js; older entries list theirs in WHERE there.
+   facts: [year, text, map spot, year to sort by when the first has none]. The spot is a name from SPOTS_AT in events.js; older entries list theirs in WHERE there.
    kind: "line" = direct ancestor, "spouse" = other marriage, "sib" = brother or sister. */
 const FS = "https://www.familysearch.org/ark:/61903/";
 const PEOPLE = {
   marion: { first: "Marion Lane", last: "Harbin", kind: "line", sex: "m", by: "1921", dy: "2018", born: "26 January 1921, East Point, Georgia", died: "29 July 2018, Columbus, Georgia", place: "ga", father: "curtis", mother: "annie", spouses: ["mildredm"], brief: "Owned Lane, Regal and Harbin Jewelers.",
     facts: [
       ["1942","Registered for the draft at 21, giving his mother as his contact. He was living on Ben Hill Road, Atlanta, and working for Walter R. Thomas at 2 Edgewood Avenue. He did not serve in the military.","atlantaga"],
-      ["Later","Owned Lane, Regal and Harbin Jewelers."]
+      ["After 1942","Owned Lane, Regal and Harbin Jewelers."]
     ],
     records: [["1942 draft card", FS + "1:1:Q2QH-VCJJ"], ["2018 obituary", FS + "1:1:61XJ-DL4N"]] },
   curtis: { first: "Curtis Clifford", last: "Harbin Sr.", kind: "line", sex: "m", by: "1893", dy: "1978", born: "7 June 1893, Douglas County, Georgia", died: "3 May 1978, Atlanta, Georgia", place: "ga", father: "charles", mother: "marylou", spouses: ["annie"], brief: "Bank clerk in Atlanta in 1917.",
@@ -113,13 +113,13 @@ const PEOPLE = {
     facts: [
       ["1850","Age 13, at home in Gwinnett County with his parents, brothers and sisters.","gwinnettga"],
       ["1860–61","Borrowed money jointly with his brother John Toliver and their brother-in-law John C. Crowe."],
-      ["Civil War","Joined Company F, 35th Georgia Infantry, as a private and rose to sergeant. The company was raised in Gwinnett County and the regiment fought in Virginia until the surrender at Appomattox."]
+      ["Civil War","Joined Company F, 35th Georgia Infantry, as a private and rose to sergeant. The company was raised in Gwinnett County and the regiment fought in Virginia until the surrender at Appomattox.","",1861]
     ],
     records: [["1850 census", FS + "1:1:MZY5-3K9"], ["Army service index", FS + "1:1:F9XZ-447"]] },
   wiley: { first: "Wiley Bridges", last: "Harbin", kind: "sib", sex: "m", by: "1838", dy: "", born: "1838, Georgia", died: "Not known", place: "ga", father: "richard", brief: "John Toliver’s brother. Served in the 35th Georgia Infantry.", intro: "Wiley and two of his brothers, William and James, served in the Confederate army in Company F, 35th Georgia Infantry. The army records match him by name, age and home county, though none names his parents.",
     facts: [
       ["1850","Age 12, at home in Gwinnett County with his parents, brothers and sisters.","gwinnettga"],
-      ["Civil War","Served in Company F, 35th Georgia Infantry, a company raised in Gwinnett County."],
+      ["Civil War","Served in Company F, 35th Georgia Infantry, a company raised in Gwinnett County.","",1861],
       ["1870","Living in Floyd County, Georgia.","floydga"],
       ["1895–98","A Wiley B. Harbin is on Georgia’s Confederate pension rolls in Walton County. A W. B. Harbin of Company F is on them in Gwinnett County, who could be Wiley or his brother William.","waltonga"]
     ],

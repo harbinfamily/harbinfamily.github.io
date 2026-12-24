@@ -276,7 +276,7 @@ Object.entries(P).forEach(([id, p]) => {
     const place = full.split(", ").slice(1).join(", "), broad = BROAD.test(place) ? place : "";
     add(`${word} ${full.replace(/^(About|Between)/, w => w.toLowerCase())}.`, n, spotOf(full), word, short(y || n)); if (broad) EVENTS[EVENTS.length - 1].broad = broad;
   });
-  p.facts.forEach((f, i) => { const n = (f[0].match(/\d{4}/) || [])[0]; add(f[1], n, f[2] || WHERE[id]?.[i], /^Married/.test(f[1]) ? "Married" : /^(Buried|Borrowed)/.test(f[1]) ? "After" : "Life", f[0]); });
+  p.facts.forEach((f, i) => { const n = (f[0].match(/\d{4}/) || [])[0] || f[3]; add(f[1], n, f[2] || WHERE[id]?.[i], /^Married/.test(f[1]) ? "Married" : /^(Buried|Borrowed)/.test(f[1]) ? "After" : "Life", f[0]); });
 });
 const RANK = { Born: 0, Life: 1, Married: 1, Died: 2, After: 3 };
 EVENTS.sort((a, b) => a.year - b.year || RANK[a.kind] - RANK[b.kind]);
